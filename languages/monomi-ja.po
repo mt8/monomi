@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Monomi – Update Risk Score 0.9.0\n"
+"Project-Id-Version: Monomi 0.9.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/monomi\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -13,13 +13,6 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Domain: monomi\n"
 "X-Generator: WP-CLI 2.12.0\n"
-
-#. Plugin Name of the plugin
-#: monomi.php
-#: includes/admin/class-admin-page.php:52
-#: includes/admin/class-admin-page.php:287
-msgid "Monomi – Update Risk Score"
-msgstr "Monomi – 更新リスクスコア"
 
 #. Description of the plugin
 #: monomi.php
@@ -36,7 +29,11 @@ msgstr ""
 msgid "https://github.com/mt8"
 msgstr ""
 
+#. Plugin Name of the plugin
+#: monomi.php
+#: includes/admin/class-admin-page.php:52
 #: includes/admin/class-admin-page.php:53
+#: includes/admin/class-admin-page.php:287
 msgid "Monomi"
 msgstr "Monomi"
 

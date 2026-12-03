@@ -1,7 +1,7 @@
-# Monomi – Update Risk Score: Design Overview
+# Monomi: Design Overview
 
 - Author: mt8
-- Name: **Monomi – Update Risk Score** ("monomi" is Japanese for a scout who goes ahead to see how things look)
+- Name: **Monomi** ("monomi" is Japanese for a scout who goes ahead to see how things look)
 - slug: `monomi` / prefix: `monomi_` / namespace: `MT8\Monomi` / text domain: `monomi`
 - Contents: the update signals and AI analysis (§1–§12), and the evaluation of an update in combination with this site's theme and other plugins, made of three kinds of evidence: template overrides, a diff of the old and new code, and the support forum (§13). Measurements of the data sources are in §14, the decisions in §15, and the scoring rationale in §16
 
@@ -568,7 +568,7 @@ Policy: **the code diff uses the zip + checksums as its main source**. An optimi
 
 ## 15. Decisions
 
-1. Name and slug: Monomi – Update Risk Score / `monomi`. The slug generated automatically from the plugin name on submission would be longer, so `monomi` is requested during the review. Before submitting, check that the slug is free and check trademarks (J-PlatPat)
+1. Name and slug: Monomi / `monomi`. Before submitting, check that the slug is free and check trademarks (J-PlatPat)
 2. Scope: plugin updates, with the update signals, AI analysis and all three kinds of evidence (template overrides, code diff and forum)
 3. Default for automatic analysis: OFF. Analysis runs only from the "Analyze" button, WP-CLI or Abilities, and the WP-Cron automatic analysis runs only when the user enables it in the settings
 

@@ -49,7 +49,7 @@ class Admin_Page {
 			return;
 		}
 		add_management_page(
-			__( 'Monomi – Update Risk Score', 'monomi' ),
+			__( 'Monomi', 'monomi' ),
 			__( 'Monomi', 'monomi' ),
 			'update_plugins',
 			self::SLUG,
@@ -284,7 +284,7 @@ class Admin_Page {
 		}
 		?>
 		<div class="wrap monomi-wrap">
-			<h1><?php esc_html_e( 'Monomi – Update Risk Score', 'monomi' ); ?></h1>
+			<h1><?php esc_html_e( 'Monomi', 'monomi' ); ?></h1>
 
 			<nav class="nav-tab-wrapper" aria-label="<?php esc_attr_e( 'Monomi screens', 'monomi' ); ?>">
 				<?php foreach ( $tabs as $key => $item ) : ?>

@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <ruleset name="Monomi">
-	<description>Coding standards for Monomi – Update Risk Score</description>
+	<description>Coding standards for Monomi</description>
 
 	<file>./monomi.php</file>
 	<file>./uninstall.php</file>

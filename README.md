@@ -1,4 +1,4 @@
-# Monomi – Update Risk Score
+# Monomi
 
 A WordPress plugin that scores the risk (0–100) of each pending plugin update on your site, with the reasons, so you can decide what to update first and what to test. The reasons come from the changelog, the size of the version change and this site's setup, as well as theme template overrides, a diff of the old and new code, and bug reports in the plugin's WordPress.org support forum.
 

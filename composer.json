@@ -1,6 +1,6 @@
 {
 	"name": "mt8/monomi",
-	"description": "Monomi – Update Risk Score: risk scores for pending WordPress plugin updates.",
+	"description": "Monomi: risk scores for pending WordPress plugin updates.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {
