@@ -628,16 +628,42 @@ class Analyzer {
 	 * @return int Number of results re-scored.
 	 */
 	public function rescore_stored() {
-		$count = 0;
+		$count  = 0;
+		$env    = null;
+		$legacy = null;
 		foreach ( $this->store->all() as $slug => $entry ) {
 			$result = isset( $entry['latest'] ) ? $entry['latest'] : null;
 			if ( ! is_array( $result ) || ( isset( $result['scoring'] ) && (int) $result['scoring'] >= Rule_Scorer::SCORING_VERSION ) ) {
 				continue;
 			}
-			$this->store->replace( (string) $slug, $this->rescore( $result ) );
+			if ( null === $env ) {
+				$env    = $this->collector->environment( true );
+				$legacy = array_flip( Collector::legacy_env_hashes( $env ) );
+			}
+			$this->store->replace( (string) $slug, $this->rescore( self::with_env_hash( $result, $env['hash'], $legacy ) ) );
 			++$count;
 		}
 		return $count;
+	}
+
+	/**
+	 * Moves a result stored before 0.9.1 (env hash with the full PHP version) to the current
+	 * env hash when it was made in this same environment, so the update alone does not make it stale.
+	 *
+	 * @param array                 $result Stored result.
+	 * @param string                $hash   Current env hash.
+	 * @param array<string, scalar> $legacy Old-style hashes of this environment (as keys).
+	 * @return array
+	 */
+	private static function with_env_hash( array $result, $hash, array $legacy ) {
+		if ( ! isset( $result['env_hash'] ) || $hash === $result['env_hash'] || ! isset( $legacy[ $result['env_hash'] ] ) ) {
+			return $result;
+		}
+		$result['env_hash'] = $hash;
+		if ( isset( $result['slug'], $result['from_version'], $result['to_version'] ) ) {
+			$result['cache_key'] = Store::cache_key( $result['slug'], $result['from_version'], $result['to_version'], $hash );
+		}
+		return $result;
 	}
 
 	/**
@@ -1049,6 +1075,11 @@ class Analyzer {
 			$data['evidence'],
 			'complete'
 		);
+		// A job started before 0.9.1 carries an env hash with the full PHP version.
+		$env = $this->collector->environment( true );
+		if ( $env['hash'] !== $result['env_hash'] ) {
+			$result = self::with_env_hash( $result, $env['hash'], array_flip( Collector::legacy_env_hashes( $env ) ) );
+		}
 		$this->store->put( $job['slug'], $result );
 	}
 

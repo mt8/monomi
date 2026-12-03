@@ -64,4 +64,62 @@ class CollectorTest extends TestCase {
 		$this->assertSame( 'cache', Collector::detect_category( 'acme-cache', array( 'cache', 'performance' ) ) );
 		$this->assertSame( 'ecommerce', Collector::detect_category( 'acme-shop', array( 'shop', 'products' ) ) );
 	}
+
+	/**
+	 * An environment as Collector::environment() builds it before hashing.
+	 *
+	 * @param string $php PHP version.
+	 * @return array
+	 */
+	private static function env( $php ) {
+		return array(
+			'wp_version'     => '7.1.5',
+			'php_version'    => $php,
+			'theme'          => 'Twenty Twenty-Five 1.3',
+			'active_plugins' => array(
+				array(
+					'slug'    => 'akismet',
+					'version' => '5.4',
+				),
+			),
+		);
+	}
+
+	public function test_php_branch() {
+		$this->assertSame( '8.3', Collector::php_branch( '8.3.30' ) );
+		$this->assertSame( '8.3', Collector::php_branch( '8.3.6-0ubuntu0.24.04.5' ) );
+		$this->assertSame( '7.4', Collector::php_branch( '7.4' ) );
+	}
+
+	public function test_env_hash_ignores_the_php_patch_release() {
+		// Web (FPM) and WP-CLI on different patch releases.
+		$this->assertSame( Collector::env_hash( self::env( '8.3.30' ) ), Collector::env_hash( self::env( '8.3.37' ) ) );
+		$this->assertSame( Collector::env_hash( self::env( '8.3.30' ) ), Collector::env_hash( self::env( '8.3.37' ), '8.3' ) );
+	}
+
+	public function test_env_hash_changes_with_the_php_minor_version() {
+		$this->assertNotSame( Collector::env_hash( self::env( '8.3.30' ) ), Collector::env_hash( self::env( '8.4.1' ) ) );
+		$this->assertNotSame( Collector::env_hash( self::env( '8.3.30' ) ), Collector::env_hash( self::env( '7.3.30' ) ) );
+	}
+
+	public function test_legacy_env_hashes_cover_every_patch_of_the_same_minor() {
+		// The hash Monomi 0.9.0 stored: the whole environment with the full PHP version.
+		$stored = static function ( $php ) {
+			return md5( (string) wp_json_encode( self::env( $php ) ) );
+		};
+		$legacy = Collector::legacy_env_hashes( self::env( '8.3.37' ) );
+		$this->assertContains( $stored( '8.3.37' ), $legacy );
+		$this->assertContains( $stored( '8.3.30' ), $legacy );
+		$this->assertContains( $stored( '8.3.0' ), $legacy );
+		$this->assertNotContains( $stored( '8.4.1' ), $legacy );
+		$this->assertNotContains( Collector::env_hash( self::env( '8.3.37' ) ), array( $stored( '8.3.37' ) ) );
+
+		// Another site setup is not taken for this one.
+		$other               = self::env( '8.3.30' );
+		$other['wp_version'] = '7.1.4';
+		$this->assertNotContains( md5( (string) wp_json_encode( $other ) ), $legacy );
+
+		// Distribution builds put more after the patch release.
+		$this->assertContains( $stored( '8.3.6-0ubuntu0.24.04.5' ), Collector::legacy_env_hashes( self::env( '8.3.6-0ubuntu0.24.04.5' ) ) );
+	}
 }

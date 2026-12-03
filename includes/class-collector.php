@@ -205,11 +205,68 @@ class Collector {
 			'active_plugins' => $active,
 		);
 		// The hash always covers the plugin list, even when it is not sent to AI.
-		$env['hash'] = md5( (string) wp_json_encode( $env ) );
+		$env['hash'] = self::env_hash( $env, PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION );
 		if ( ! $include_plugins ) {
 			$env['active_plugins'] = array();
 		}
 		return $env;
+	}
+
+	/**
+	 * Fingerprint of the environment a result was analyzed in. PHP counts only as major.minor,
+	 * so the web server and WP-CLI with different patch releases (8.3.30, 8.3.37) agree.
+	 *
+	 * @param array       $env Environment with the full active plugin list (wp_version, php_version, theme, active_plugins).
+	 * @param string|null $php PHP version to use instead of $env['php_version'] (only major.minor is kept).
+	 * @return string
+	 */
+	public static function env_hash( array $env, $php = null ) {
+		return self::hash_of( $env, self::php_branch( null === $php ? (string) $env['php_version'] : (string) $php ) );
+	}
+
+	/**
+	 * Hashes Monomi 0.9.0 could have stored for this environment: the same as env_hash(), but
+	 * with the full PHP version. The patch release may differ from the running one (results
+	 * made from the web, upgraded from WP-CLI), so every patch of the same major.minor counts.
+	 *
+	 * @param array $env Environment with the full active plugin list.
+	 * @return string[]
+	 */
+	public static function legacy_env_hashes( array $env ) {
+		$branch   = self::php_branch( (string) $env['php_version'] );
+		$hashes   = array( self::hash_of( $env, (string) $env['php_version'] ) );
+		$hashes[] = self::hash_of( $env, $branch );
+		for ( $patch = 0; $patch < 100; $patch++ ) {
+			$hashes[] = self::hash_of( $env, $branch . '.' . $patch );
+		}
+		return array_values( array_unique( $hashes ) );
+	}
+
+	/**
+	 * Major.minor of a PHP version ("8.3.30" → "8.3").
+	 *
+	 * @param string $version PHP version.
+	 * @return string
+	 */
+	public static function php_branch( $version ) {
+		return preg_match( '/^(\d+)\.(\d+)/', $version, $m ) ? $m[1] . '.' . $m[2] : $version;
+	}
+
+	/**
+	 * Hash of the environment fields with the given PHP version.
+	 *
+	 * @param array  $env Environment.
+	 * @param string $php PHP version.
+	 * @return string
+	 */
+	private static function hash_of( array $env, $php ) {
+		$fields = array(
+			'wp_version'     => isset( $env['wp_version'] ) ? $env['wp_version'] : '',
+			'php_version'    => $php,
+			'theme'          => isset( $env['theme'] ) ? $env['theme'] : '',
+			'active_plugins' => isset( $env['active_plugins'] ) ? $env['active_plugins'] : array(),
+		);
+		return md5( (string) wp_json_encode( $fields ) );
 	}
 
 	/**

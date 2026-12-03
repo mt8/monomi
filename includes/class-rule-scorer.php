@@ -82,8 +82,9 @@ class Rule_Scorer {
 	/**
 	 * Version of the way scores are put together. Stored results with an older one are
 	 * re-scored from their stored signals and evidence (Analyzer::rescore_stored()).
+	 * 2: Monomi 0.9.1, the env hash counts PHP as major.minor (stored hashes are moved over).
 	 */
-	const SCORING_VERSION = 1;
+	const SCORING_VERSION = 2;
 
 	/**
 	 * Signals about the site rather than the size of the change (kind `site`).
