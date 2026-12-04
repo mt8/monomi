@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.9.2
+Stable tag: 0.9.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -106,6 +106,7 @@ Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the 
 
 == Changelog ==
 
+= 0.9.3 =
 * Change: on the Updates screen, "Analyze update risk for all plugins" now sits next to the "Update Plugins" button instead of below it.
 
 = 0.9.2 =
