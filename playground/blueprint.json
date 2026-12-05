@@ -1,0 +1,33 @@
+{
+	"$schema": "https://playground.wordpress.net/blueprint-schema.json",
+	"meta": {
+		"title": "Monomi demo",
+		"description": "Monomi with old versions of WooCommerce, Contact Form 7 and Classic Editor, and a child theme that overrides WooCommerce templates and uses Contact Form 7 functions the updates remove.",
+		"author": "mt8"
+	},
+	"landingPage": "/wp-admin/update-core.php",
+	"preferredVersions": { "php": "8.3", "wp": "latest" },
+	"features": { "networking": true },
+	"login": true,
+	"steps": [
+		{ "step": "defineWpConfigConsts", "consts": { "WP_DEBUG": true, "WP_DEBUG_DISPLAY": false, "WP_DEBUG_LOG": true } },
+		{ "step": "installTheme", "themeData": { "resource": "wordpress.org/themes", "slug": "storefront" }, "options": { "activate": false } },
+		{
+			"step": "installTheme",
+			"themeData": { "resource": "git:directory", "url": "https://github.com/mt8/monomi", "ref": "main", "refType": "branch", "path": "playground/monomi-demo-child" },
+			"options": { "activate": true, "targetFolderName": "monomi-demo-child" }
+		},
+		{ "step": "installPlugin", "pluginData": { "resource": "url", "url": "https://downloads.wordpress.org/plugin/woocommerce.10.0.0.zip" } },
+		{ "step": "installPlugin", "pluginData": { "resource": "url", "url": "https://downloads.wordpress.org/plugin/contact-form-7.5.9.zip" } },
+		{ "step": "installPlugin", "pluginData": { "resource": "url", "url": "https://downloads.wordpress.org/plugin/classic-editor.1.6.zip" } },
+		{
+			"step": "runPHP",
+			"code": "<?php\nrequire '/wordpress/wp-load.php';\n// Override WooCommerce templates as installed (10.0.0): the update makes them outdated.\n$src = WP_PLUGIN_DIR . '/woocommerce/templates/';\n$dst = get_stylesheet_directory() . '/woocommerce/';\nforeach ( array( 'cart/cart.php', 'checkout/review-order.php', 'loop/add-to-cart.php', 'single-product/meta.php' ) as $file ) {\n\twp_mkdir_p( dirname( $dst . $file ) );\n\t$code = file_get_contents( $src . $file );\n\tif ( 'single-product/meta.php' === $file ) {\n\t\t// Already behind the installed version.\n\t\t$code = preg_replace( '/@version\\s+\\S+/', '@version 3.0.0', $code, 1 );\n\t}\n\tfile_put_contents( $dst . $file, $code );\n}\nupdate_option( 'woocommerce_onboarding_profile', array( 'skipped' => true ) );\ndelete_transient( '_wc_activation_redirect' );\n"
+		},
+		{
+			"step": "installPlugin",
+			"pluginData": { "resource": "git:directory", "url": "https://github.com/mt8/monomi", "ref": "main", "refType": "branch" },
+			"options": { "activate": true, "targetFolderName": "monomi" }
+		}
+	]
+}
