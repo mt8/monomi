@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.9.3
+Stable tag: 0.9.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,6 +105,9 @@ Only the public RSS feed of the plugin's English support forum on wordpress.org,
 Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the rule score after combining, with the points of each kind), `monomi_ai_adjustment` (the points the AI's correction moves the score), `monomi_level_thresholds`, `monomi_plugin_categories`, `monomi_recommendation` and `monomi_changelog_max_length` filters. `monomi_job_time_budget` sets the seconds one evidence job slice may use (default 20, at most half of `max_execution_time`).
 
 == Changelog ==
+
+= 0.9.4 =
+* Change: translations now come from translate.wordpress.org. The plugin no longer bundles translation files or loads them itself.
 
 = 0.9.3 =
 * Change: on the Updates screen, "Analyze update risk for all plugins" now sits next to the "Update Plugins" button instead of below it.

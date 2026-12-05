@@ -15,6 +15,7 @@
 /phpunit.xml.dist
 /README.md
 /docs
+/languages
 /debug.log
 /db.sql
 /.wordpress-org

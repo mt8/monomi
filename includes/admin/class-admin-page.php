@@ -123,7 +123,7 @@ class Admin_Page {
 		$base = plugin_dir_url( PLUGIN_FILE );
 		wp_enqueue_style( 'monomi-admin', $base . 'assets/admin.css', array(), VERSION );
 		wp_enqueue_script( 'monomi-admin', $base . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n' ), VERSION, true );
-		wp_set_script_translations( 'monomi-admin', 'monomi', plugin_dir_path( PLUGIN_FILE ) . 'languages' );
+		wp_set_script_translations( 'monomi-admin', 'monomi' );
 
 		$data = array(
 			'screen'  => $hook_suffix,

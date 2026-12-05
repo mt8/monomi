@@ -71,7 +71,6 @@ class Plugin {
 	 */
 	public static function boot() {
 		// Single site, or network admins only on multisite.
-		add_action( 'init', array( self::class, 'load_textdomain' ) );
 		add_action( 'rest_api_init', array( Rest_Controller::class, 'register' ) );
 		add_action( 'wp_abilities_api_categories_init', array( Abilities::class, 'register_category' ) );
 		add_action( 'wp_abilities_api_init', array( Abilities::class, 'register' ) );
@@ -91,15 +90,6 @@ class Plugin {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'monomi', Cli::class );
 		}
-	}
-
-	/**
-	 * Loads the bundled translations (languages/). Translations from translate.wordpress.org take precedence.
-	 *
-	 * @return void
-	 */
-	public static function load_textdomain() {
-		load_plugin_textdomain( 'monomi', false, dirname( plugin_basename( PLUGIN_FILE ) ) . '/languages' ); // phpcs:ignore PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound -- ships a bundled Japanese translation.
 	}
 
 	/**
