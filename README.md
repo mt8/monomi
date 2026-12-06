@@ -1,5 +1,7 @@
 # Monomi
 
+[![Try Monomi in WordPress Playground](https://img.shields.io/badge/WordPress_Playground-Try_the_demo-3858e9?logo=wordpress&logoColor=white)](https://playground.wordpress.net/?blueprint-url=https://raw.githubusercontent.com/mt8/monomi/main/playground/blueprint.json)
+
 A WordPress plugin that scores the risk (0–100) of each pending plugin update on your site, with the reasons, so you can decide what to update first and what to test. The reasons come from the changelog, the size of the version change and this site's setup, as well as theme template overrides, a diff of the old and new code, and bug reports in the plugin's WordPress.org support forum.
 
 The design is described in [docs/DESIGN.md](docs/DESIGN.md). The user-facing description is in [readme.txt](readme.txt).
@@ -15,6 +17,18 @@ The design is described in [docs/DESIGN.md](docs/DESIGN.md). The user-facing des
 - **Support forum**: reads the plugin's WordPress.org support forum RSS and counts bug-report-like topics since the new version was released, compared with what is usual for that forum.
 - **Optional AI correction**: when an AI provider is configured in WordPress, it reads the changelog for the version range and corrects the rule score (−20 to +30).
 - **Where it shows up**: a badge in the update rows of the Plugins screen and Dashboard > Updates, Tools > Monomi (list, details, re-analysis, settings, template overrides), the REST API (`monomi/v1`), WP-CLI (`wp monomi list|analyze|diff|forum|templates|cleanup`) and the Abilities API (`monomi/get-scores`, `monomi/analyze`, `monomi/get-job`, `monomi/get-template-overrides`).
+
+## Try it in WordPress Playground
+
+The button at the top opens a demo site in [WordPress Playground](https://playground.wordpress.net/) with Monomi from the `main` branch ([playground/blueprint.json](playground/blueprint.json)). It sets up the same kinds of cases the integration tests check, with real plugins from WordPress.org:
+
+| Pending update | What Monomi finds |
+|---|---|
+| WooCommerce 10.0.0 → latest | Template overrides in the child theme: `cart/cart.php` and `checkout/review-order.php` become outdated (checkout path), `single-product/meta.php` is already outdated, `loop/add-to-cart.php` is fine |
+| Contact Form 7 5.9 → latest (major) | Code diff: the child theme calls removed functions (`wpcf7_add_shortcode`, `wpcf7_scan_shortcode`), one only behind `function_exists()`, a function that now needs more arguments, and a hook that is no longer fired |
+| Classic Editor 1.6 → latest | A small update with no usages |
+
+The child theme ([playground/monomi-demo-child](playground/monomi-demo-child)) is built on Storefront. The WooCommerce overrides are copied from the installed templates when the site starts. Click **Analyze update risk for all plugins** on Dashboard > Updates; it takes about a minute. No AI provider is configured, so the scores are rule-based. `playground/` is not part of the plugin zip.
 
 ## Requirements
 
