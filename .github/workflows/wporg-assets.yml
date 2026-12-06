@@ -1,0 +1,51 @@
+name: WordPress.org readme and assets
+
+# Pushes readme.txt and .wordpress-org (banners, icons, screenshots) to WordPress.org
+# without a new release, e.g. after raising "Tested up to".
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - readme.txt
+      - .wordpress-org/**
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    environment: wordpress.org
+    concurrency:
+      group: wporg-svn
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # A release PR raises the Stable tag before its tag exists: the tag push deploys it.
+      - name: Check that the Stable tag is released
+        id: stable
+        run: |
+          stable=$(sed -n 's/^Stable tag:[[:space:]]*\(.*\)$/\1/p' readme.txt | head -n1 | tr -d '[:space:]')
+          if git rev-parse -q --verify "refs/tags/$stable" >/dev/null || git rev-parse -q --verify "refs/tags/v$stable" >/dev/null; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Stable tag $stable has no git tag yet; skipping."
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Subversion
+        if: steps.stable.outputs.released == 'true'
+        run: command -v svn || (sudo apt-get update && sudo apt-get install -y subversion)
+
+      - uses: 10up/action-wordpress-plugin-asset-update@stable
+        if: steps.stable.outputs.released == 'true'
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: monomi
+          IGNORE_OTHER_FILES: true

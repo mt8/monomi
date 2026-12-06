@@ -89,6 +89,14 @@ vendor/bin/phpunit --testsuite integration --bootstrap tests/phpunit/bootstrap.p
 
 `.github/workflows/release.yml` checks that the three versions and the tag match, builds `monomi-<version>.zip` without the files listed in `.distignore` (tests, docs, configuration, `vendor/` and so on), and creates a GitHub Release with the zip attached. The release notes come from the version's changelog entry in `readme.txt`. A tag with a hyphen (for example `1.0.0-rc.1`) makes a pre-release. On pull requests the workflow only builds the zip as a workflow artifact.
 
+### WordPress.org
+
+After the GitHub Release, the `wporg` job publishes the tag to the plugin's SVN repository with [10up/action-wordpress-plugin-deploy](https://github.com/10up/action-wordpress-plugin-deploy): `trunk`, `tags/<version>` and the banners and icons in `.wordpress-org` (to SVN `assets/`), leaving out the files in `.distignore`. Pre-releases are not deployed. To deploy a tag that already exists, run the Release workflow by hand with `deploy_tag` set to it.
+
+`.github/workflows/wporg-assets.yml` pushes only `readme.txt` and `.wordpress-org` when they change on `main` (for example after raising `Tested up to`), using [10up/action-wordpress-plugin-asset-update](https://github.com/10up/action-wordpress-plugin-asset-update). It skips while the readme's `Stable tag` has no git tag yet, so a release PR waits for its tag.
+
+Both need the repository secrets `SVN_USERNAME` and `SVN_PASSWORD` (the SVN password set in the WordPress.org profile, not the login password) and run in the `wordpress.org` environment, where required reviewers can be added.
+
 To build the zip locally, use [wp-cli/dist-archive-command](https://github.com/wp-cli/dist-archive-command):
 
 ```sh

@@ -8,6 +8,11 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      deploy_tag:
+        description: 'Deploy this existing tag to WordPress.org (leave empty to only build main)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -93,3 +98,47 @@ jobs:
             *-*) args+=(--prerelease) ;;
           esac
           gh release create "$GITHUB_REF_NAME" "$ZIP" "${args[@]}"
+
+  # Publishes a tag to the plugin's SVN repository on WordPress.org: trunk, tags/<version>
+  # and the assets in .wordpress-org. Files in .distignore are left out.
+  # Runs on a tag push, or by hand with deploy_tag for a tag that already exists.
+  wporg:
+    needs: build
+    if: github.ref_type == 'tag' || (github.event_name == 'workflow_dispatch' && inputs.deploy_tag != '')
+    runs-on: ubuntu-latest
+    environment: wordpress.org
+    concurrency:
+      group: wporg-svn
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.deploy_tag || github.ref }}
+
+      - name: Check the version
+        id: version
+        env:
+          TAG: ${{ inputs.deploy_tag || github.ref_name }}
+        run: |
+          header=$(sed -n 's/^[ *]*Version:[[:space:]]*\(.*\)$/\1/p' monomi.php | head -n1 | tr -d '[:space:]')
+          stable=$(sed -n 's/^Stable tag:[[:space:]]*\(.*\)$/\1/p' readme.txt | head -n1 | tr -d '[:space:]')
+          git fetch --depth=1 origin "refs/tags/$TAG:refs/tags/$TAG"
+          test "$(git rev-parse HEAD)" = "$(git rev-parse "refs/tags/$TAG^{commit}")" || { echo "::error::$TAG is not a tag."; exit 1; }
+          if [ "${TAG#v}" != "$header" ] || [ "$header" != "$stable" ]; then
+            echo "::error::Tag $TAG, the plugin Version $header and the readme Stable tag $stable must be the same."
+            exit 1
+          fi
+          case "$header" in
+            *-*) echo "::error::Pre-releases are not deployed to WordPress.org."; exit 1 ;;
+          esac
+          echo "version=$header" >> "$GITHUB_OUTPUT"
+
+      - name: Install Subversion
+        run: command -v svn || (sudo apt-get update && sudo apt-get install -y subversion)
+
+      - uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: monomi
+          VERSION: ${{ steps.version.outputs.version }}
