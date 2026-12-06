@@ -219,7 +219,6 @@ monomi/
 │       ├── class-admin-page.php
 │       └── class-plugin-row.php
 ├── assets/                      # admin JS/CSS (plain JS, no build step)
-├── languages/                   # .pot and the Japanese .po for translate.wordpress.org (not in the zip)
 └── tests/                       # PHPUnit (wp-env); small old/new plugins and themes in tests/fixtures/
 ```
 
@@ -229,7 +228,7 @@ monomi/
 - State that it works without AI (rule score)
 - License GPL-2.0-or-later, no tracking, no external assets
 - Pass Plugin Check (PCP) in CI. Thorough escaping, sanitizing, nonces and prefixes
-- Strings are written in English. Translations come from translate.wordpress.org: the plugin does not call `load_plugin_textdomain()` and does not ship `.po` / `.mo` / `.json` files (WordPress loads them just in time). The Japanese translation in `languages/` stays in the repository only, to be imported into translate.wordpress.org, and `.distignore` keeps it out of the zip
+- Strings are written in English. Translations come from translate.wordpress.org: the plugin does not call `load_plugin_textdomain()` and does not ship `.po` / `.mo` / `.json` files (WordPress loads them just in time). The repository keeps no translation files either: translate.wordpress.org is the only source
 - Disclaimer: "The score is for reference only. Take a backup before updating."
 
 Effect of the evidence features on the review (details in §13.6):
