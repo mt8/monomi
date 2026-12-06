@@ -26,9 +26,12 @@ class PackageReaderTest extends TestCase {
 		}
 	}
 
-	private function make( array $entries ) {
+	private function make( array $entries, $comment = null ) {
 		$zip = new ZipArchive();
 		$zip->open( $this->file, ZipArchive::OVERWRITE );
+		if ( null !== $comment ) {
+			$zip->setArchiveComment( $comment );
+		}
 		foreach ( $entries as $name => $data ) {
 			if ( null === $data ) {
 				$zip->addEmptyDir( $name );
@@ -109,5 +112,75 @@ class PackageReaderTest extends TestCase {
 		$this->assertTrue( $reader->open( $file ) );
 		$this->assertSame( 'monomi_package_file_too_large', $reader->read( 'slug/a.php' )->get_error_code() );
 		$this->assertSame( '<?php', $reader->read( 'slug/b.php' ) );
+	}
+
+	/**
+	 * Rewrites a field of the end of central directory record (comment-less zip).
+	 */
+	private function patch_eocd( $offset, $format, $value ) {
+		$data = file_get_contents( $this->file );
+		$at   = strlen( $data ) - 22;
+		$this->assertSame( "PK\x05\x06", substr( $data, $at, 4 ) );
+		$packed = pack( $format, $value );
+		file_put_contents( $this->file, substr_replace( $data, $packed, $at + $offset, strlen( $packed ) ) );
+	}
+
+	public function test_directory_reads_the_end_record() {
+		$file = $this->make(
+			array(
+				'slug/a.php' => '<?php // a',
+				'slug/b.php' => '<?php // b',
+			)
+		);
+		$directory = Package_Reader::directory( $file, filesize( $file ) );
+		$this->assertSame( 2, $directory['entries'] );
+		$this->assertGreaterThan( 0, $directory['size'] );
+	}
+
+	public function test_checks_the_directory_before_listing_entries() {
+		$file = $this->make(
+			array(
+				'slug/a.php' => '<?php // a',
+				'slug/b.php' => '<?php // b',
+			)
+		);
+		$this->limits( array( 'directory' => 10 ) );
+		$this->assertSame( 'monomi_package_too_many_entries', ( new Package_Reader() )->open( $file )->get_error_code() );
+
+		remove_all_filters( 'monomi_package_limits' );
+		// A record claiming more entries than the limit is refused from the record alone.
+		$this->limits( array( 'entries' => 100 ) );
+		$this->patch_eocd( 8, 'v', 5000 );
+		$this->patch_eocd( 10, 'v', 5000 );
+		$this->assertSame( 'monomi_package_too_many_entries', ( new Package_Reader() )->open( $file )->get_error_code() );
+	}
+
+	public function test_rejects_a_record_that_does_not_match_the_entries() {
+		$this->make( array( 'slug/a.php' => '<?php // a' ) );
+		$this->patch_eocd( 8, 'v', 0xFFFF );
+		$this->patch_eocd( 10, 'v', 0xFFFF );
+		$this->assertSame( 'monomi_package_corrupt', ( new Package_Reader() )->open( $this->file )->get_error_code(), 'ZIP64 markers are refused.' );
+
+		$this->make( array( 'slug/a.php' => '<?php // a' ) );
+		$this->patch_eocd( 6, 'v', 1 );
+		$this->assertSame( 'monomi_package_corrupt', ( new Package_Reader() )->open( $this->file )->get_error_code(), 'Split archives are refused.' );
+
+		$this->make( array( 'slug/a.php' => '<?php // a' ) );
+		$this->patch_eocd( 16, 'V', 0x7FFFFFFF );
+		$this->assertSame( 'monomi_package_corrupt', ( new Package_Reader() )->open( $this->file )->get_error_code(), 'The directory must lie before the record.' );
+	}
+
+	public function test_archive_comments() {
+		$reader = new Package_Reader();
+		$this->assertTrue( $reader->open( $this->make( array( 'slug/a.php' => '<?php // a' ), 'Plugin package' ) ) );
+		$this->assertSame( array( 'slug/a.php' ), $reader->names() );
+
+		// A second record signature in the comment could make libraries disagree about the directory.
+		// libzip will not write such a comment, so append it to the record by hand.
+		$file    = $this->make( array( 'slug/a.php' => '<?php // a' ) );
+		$comment = "PK\x05\x06" . str_repeat( "\0", 18 ) . 'more comment';
+		$this->patch_eocd( 20, 'v', strlen( $comment ) );
+		file_put_contents( $file, $comment, FILE_APPEND );
+		$this->assertSame( 'monomi_package_corrupt', ( new Package_Reader() )->open( $file )->get_error_code() );
 	}
 }
