@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Monomi
  * Description:       Scores the risk (0–100) of applying pending plugin updates on this site, with reasons, so you can decide the order and whether to test first. Uses the AI provider you configured in Settings > Connectors when available; works without AI using rule-based scoring.
- * Version:           0.9.5
+ * Version:           1.0.0
  * Requires at least: 7.0
  * Requires PHP:      7.4
  * Author:            mt8
@@ -18,7 +18,7 @@ namespace MT8\Monomi;
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION     = '0.9.5';
+const VERSION     = '1.0.0';
 const PLUGIN_FILE = __FILE__;
 
 require_once __DIR__ . '/includes/autoload.php';
