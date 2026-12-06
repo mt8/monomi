@@ -1,6 +1,6 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: Monomi 0.9.4\n"
+"Project-Id-Version: Monomi 0.9.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/monomi\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

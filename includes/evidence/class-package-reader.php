@@ -38,6 +38,17 @@ class Package_Reader {
 	const MAX_RATIO = 100;
 
 	/**
+	 * Largest central directory (bytes). WooCommerce, about 6,400 files, has under 1 MB.
+	 */
+	const MAX_DIRECTORY = 8388608;
+
+	/**
+	 * End of central directory record: signature and fixed size.
+	 */
+	const EOCD_SIGNATURE = "PK\x05\x06";
+	const EOCD_SIZE      = 22;
+
+	/**
 	 * ZipArchive instance, PclZip instance, or null.
 	 *
 	 * @var \ZipArchive|\PclZip|null
@@ -63,19 +74,20 @@ class Package_Reader {
 	/**
 	 * Limits, filterable with `monomi_package_limits` (tests).
 	 *
-	 * @return array{entries: int, total: int, file: int, ratio: int}
+	 * @return array{entries: int, total: int, file: int, ratio: int, directory: int}
 	 */
 	public static function limits() {
 		$defaults = array(
-			'entries' => self::MAX_ENTRIES,
-			'total'   => self::MAX_TOTAL,
-			'file'    => self::MAX_FILE,
-			'ratio'   => self::MAX_RATIO,
+			'entries'   => self::MAX_ENTRIES,
+			'total'     => self::MAX_TOTAL,
+			'file'      => self::MAX_FILE,
+			'ratio'     => self::MAX_RATIO,
+			'directory' => self::MAX_DIRECTORY,
 		);
 		/**
 		 * Filters the limits for reading plugin packages.
 		 *
-		 * @param array $limits entries, total (bytes), file (bytes), ratio.
+		 * @param array $limits entries, total (bytes), file (bytes), ratio, directory (bytes of the central directory).
 		 */
 		$limits = apply_filters( 'monomi_package_limits', $defaults );
 		return array_map( 'intval', array_merge( $defaults, is_array( $limits ) ? $limits : array() ) );
@@ -96,9 +108,26 @@ class Package_Reader {
 		if ( $bytes <= 0 ) {
 			return new \WP_Error( 'monomi_package_unreadable', __( 'The plugin package could not be read.', 'monomi' ) );
 		}
-		$list = $use_zip && class_exists( 'ZipArchive' ) ? $this->list_zip_archive( $file ) : $this->list_pclzip( $file );
+		// Check the entry count and the size of the central directory before a zip library reads it:
+		// PclZip::listContent() builds the whole list first, so a huge directory could exhaust memory.
+		$directory = self::directory( $file, $bytes );
+		if ( is_wp_error( $directory ) ) {
+			return $directory;
+		}
+		if ( $directory['entries'] > $limits['entries'] ) {
+			return new \WP_Error( 'monomi_package_too_many_entries', __( 'The plugin package has too many files.', 'monomi' ) );
+		}
+		if ( $directory['size'] > $limits['directory'] ) {
+			return new \WP_Error( 'monomi_package_too_many_entries', __( 'The plugin package has too many files.', 'monomi' ) );
+		}
+		$expected = $directory['entries'];
+		$list     = $use_zip && class_exists( 'ZipArchive' ) ? $this->list_zip_archive( $file ) : $this->list_pclzip( $file );
 		if ( is_wp_error( $list ) ) {
 			return $list;
+		}
+		if ( count( $list ) !== $expected ) {
+			$this->close();
+			return new \WP_Error( 'monomi_package_corrupt', __( 'The plugin package is not a valid zip file.', 'monomi' ) );
 		}
 		if ( count( $list ) > $limits['entries'] ) {
 			$this->close();
@@ -196,6 +225,58 @@ class Package_Reader {
 			}
 		}
 		return true;
+	}
+
+	/**
+	 * Reads the end of central directory record without a zip library.
+	 *
+	 * The record is the last 22 bytes, or is followed by a comment of up to 65,535 bytes. With a
+	 * comment, the window must hold exactly one signature: a second one could make PclZip (which
+	 * takes the first) and this check see different directories, so such a package is refused.
+	 * Split archives and ZIP64 (more than 65,535 entries or 4 GB) are refused too; plugin packages
+	 * are neither.
+	 *
+	 * @param string $file  Zip file.
+	 * @param int    $bytes Size of the file.
+	 * @return array{entries: int, size: int}|\WP_Error
+	 */
+	public static function directory( $file, $bytes ) {
+		$corrupt = new \WP_Error( 'monomi_package_corrupt', __( 'The plugin package is not a valid zip file.', 'monomi' ) );
+		if ( $bytes < self::EOCD_SIZE ) {
+			return $corrupt;
+		}
+		$start = max( 0, $bytes - self::EOCD_SIZE - 65535 );
+		$tail  = file_get_contents( $file, false, null, $start ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- our own temporary file, at most 64 KB from its end.
+		if ( ! is_string( $tail ) || strlen( $tail ) < self::EOCD_SIZE ) {
+			return $corrupt;
+		}
+		// Without a comment the record is the last 22 bytes, where PclZip and libzip look first.
+		$at = strlen( $tail ) - self::EOCD_SIZE;
+		if ( self::EOCD_SIGNATURE !== substr( $tail, $at, 4 ) || "\0\0" !== substr( $tail, -2 ) ) {
+			// With a comment, exactly one signature may appear in the window.
+			$at = strpos( $tail, self::EOCD_SIGNATURE );
+			if ( false === $at || false !== strpos( $tail, self::EOCD_SIGNATURE, $at + 1 ) ) {
+				return $corrupt;
+			}
+		}
+		$record = substr( $tail, $at, self::EOCD_SIZE );
+		if ( strlen( $record ) < self::EOCD_SIZE ) {
+			return $corrupt;
+		}
+		$eocd = unpack( 'vdisk/vcd_disk/vdisk_entries/ventries/Vsize/Voffset/vcomment', substr( $record, 4 ) );
+		if ( ! is_array( $eocd ) || $start + $at + self::EOCD_SIZE + $eocd['comment'] !== $bytes ) {
+			return $corrupt;
+		}
+		if ( 0 !== $eocd['disk'] || 0 !== $eocd['cd_disk'] || $eocd['disk_entries'] !== $eocd['entries'] || 0xFFFF === $eocd['entries'] || 0xFFFFFFFF === $eocd['size'] || 0xFFFFFFFF === $eocd['offset'] ) {
+			return $corrupt;
+		}
+		if ( $eocd['offset'] + $eocd['size'] > $start + $at ) {
+			return $corrupt;
+		}
+		return array(
+			'entries' => (int) $eocd['entries'],
+			'size'    => (int) $eocd['size'],
+		);
 	}
 
 	/**
