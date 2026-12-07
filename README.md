@@ -16,7 +16,8 @@ The design is described in [docs/DESIGN.md](docs/DESIGN.md). The user-facing des
 - **Code diff**: on a manual analysis, downloads the new version's zip from WordPress.org, verifies it against the WordPress.org checksums, reads it without extracting or executing anything, and finds where the theme, other plugins, mu-plugins and published posts use the functions, classes, hooks, blocks and other symbols the update removes or changes.
 - **Support forum**: reads the plugin's WordPress.org support forum RSS and counts bug-report-like topics since the new version was released, compared with what is usual for that forum.
 - **Optional AI correction**: when an AI provider is configured in WordPress, it reads the changelog for the version range and corrects the rule score (−20 to +30).
-- **Where it shows up**: a badge in the update rows of the Plugins screen and Dashboard > Updates, Tools > Monomi (list, details, re-analysis, settings, template overrides), the REST API (`monomi/v1`), WP-CLI (`wp monomi list|analyze|diff|forum|templates|cleanup`) and the Abilities API (`monomi/get-scores`, `monomi/analyze`, `monomi/get-job`, `monomi/get-template-overrides`).
+- **AI fix suggestions (experimental, off by default)**: for a usage the code diff found, "Suggest a fix" sends the lines around it, with the symbol's old and new definitions and changelog lines, to the configured AI provider and shows the answer as a diff. Files are never changed. Lines that look like they hold a password or key are not sent without a confirmation.
+- **Where it shows up**: a badge in the update rows of the Plugins screen and Dashboard > Updates, Tools > Monomi (list, details, re-analysis, settings, template overrides), the REST API (`monomi/v1`), WP-CLI (`wp monomi list|analyze|diff|forum|templates|suggest|cleanup`) and the Abilities API (`monomi/get-scores`, `monomi/analyze`, `monomi/get-job`, `monomi/get-template-overrides`).
 
 ## Try it in WordPress Playground
 

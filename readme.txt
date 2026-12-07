@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,7 +43,7 @@ Points add up within each kind of reason — the size of the update (version cha
 * Dashboard > Updates: a badge per plugin and an "analyze all" button.
 * Tools > Monomi: the full list sorted by score, details (with "Template overrides", "Code diff and usages" and "Support forum" sections), re-analysis and settings, and a "Template overrides" tab that lists the active theme's overrides even without pending updates.
 * REST API: `GET /wp-json/monomi/v1/scores`, `POST /wp-json/monomi/v1/analyze` (`deep` to collect evidence, on by default; `skip` to leave out `templates`, `code` or `forum`), `GET /wp-json/monomi/v1/jobs/{id}`, `POST /wp-json/monomi/v1/jobs/{id}/run`, `GET /wp-json/monomi/v1/templates` (all require the `update_plugins` capability).
-* WP-CLI: `wp monomi list`, `wp monomi analyze [<slug>] [--all] [--force] [--no-ai] [--no-deep] [--skip=templates,code,forum] [--format=json]`, `wp monomi diff <slug>` (the stored code diff and usages), `wp monomi forum <slug>` (the forum reports since the release), `wp monomi templates [--all]`, `wp monomi cleanup`.
+* WP-CLI: `wp monomi list`, `wp monomi analyze [<slug>] [--all] [--force] [--no-ai] [--no-deep] [--skip=templates,code,forum] [--format=json]`, `wp monomi diff <slug>` (the stored code diff and usages), `wp monomi forum <slug>` (the forum reports since the release), `wp monomi templates [--all]`, `wp monomi suggest <slug> [--usage=<n>]` (experimental: an AI fix suggestion for one usage), `wp monomi cleanup`.
 * Abilities API: `monomi/get-scores`, `monomi/analyze`, `monomi/get-job`, `monomi/get-template-overrides` (usable by AI agents and MCP clients).
 
 Collecting evidence runs as a short job: on the Tools page it continues while the page is open, WP-Cron continues it otherwise, and WP-CLI runs it to the end.
@@ -59,7 +59,7 @@ Monomi connects to the following external services.
 2. **The AI provider you configured in Settings > Connectors** — through the WordPress AI Client. Data is sent only to the provider you chose in Settings > Connectors; Monomi has no provider or API key of its own. Check the terms and privacy policy of that provider, for example OpenAI ([Terms of use](https://openai.com/policies/terms-of-use/), [Privacy policy](https://openai.com/policies/privacy-policy/)), Anthropic ([Terms](https://www.anthropic.com/legal/commercial-terms), [Privacy policy](https://www.anthropic.com/legal/privacy)) or Google ([Gemini API terms](https://ai.google.dev/gemini-api/terms), [Privacy policy](https://policies.google.com/privacy)). Monomi only calls it when you click "Analyze", run `wp monomi analyze` / the `monomi/analyze` ability, or enable automatic analysis.
    Sent: the plugin's name, slug, installed and new versions, the changelog and upgrade notice for that version range, the WordPress and PHP versions, the active theme name and version, (optional, on by default) the slugs and versions of active plugins, and (optional, on by default) the paths and `@version` values of theme template overrides that are or become outdated, and (optional, on by default) the code diff: the names of removed or changed functions, classes, hooks or blocks, and where they are used (the component's slug, a path relative to it and a line number), and (optional, on by default) the support forum: counts of new topics before and after the release, and the titles and dates of up to 15 topics since the release that look like bug reports (never their text, authors or links).
    Never sent: your site URL, users, posts or other content, option values, or the code of your theme or plugins.
-   Exception (experimental, off by default): when you turn on "AI fix suggestions" in Tools > Monomi and click "Suggest a fix" for one usage, Monomi sends about 30 lines of that theme, plugin or mu-plugin file around the usage, together with public code of the plugin being updated (the definition of the changed function in the installed and in the new version) and the changelog lines that name it. The click sends them; what was sent is shown with the answer. Suggestions are shown as a diff; Monomi never changes files. This needs the capability to edit theme or plugin files. To show the new version's definition, one file of the new version is read from plugins.svn.wordpress.org (slug, version and path in the URL) and checked against the WordPress.org checksums.
+   Exception (experimental, off by default): when you turn on "AI fix suggestions" in Tools > Monomi and click "Suggest a fix" for one usage, Monomi sends about 30 lines of that theme, plugin or mu-plugin file around the usage, together with public code of the plugin being updated (the definition of the changed function in the installed and in the new version) and the changelog lines that name it. The click sends them, unless some of the lines look like they hold a password or key: then nothing is sent until you have seen those lines and chosen to send them. What was sent is shown with the answer. Suggestions are shown as a diff; Monomi never changes files. This needs the capability to edit theme or plugin files. To show the new version's definition, one file of the new version is read from plugins.svn.wordpress.org (slug, version and path in the URL) and checked against the WordPress.org checksums.
 
 3. **WordPress.org downloads (downloads.wordpress.org)** — to read the list of files and their SHA-256 checksums of the new version of a plugin (`/plugin-checksums/{slug}/{version}.json`), used to tell which templates change. Sent: the plugin slug and version, in the URL. When: when an analysis runs with template checks on (default; turn off "Check theme template overrides" in Tools > Monomi), only for plugins hosted on WordPress.org and only if the active theme overrides that plugin's templates. Cached for 7 days per version. [Privacy policy](https://wordpress.org/about/privacy/)
 
@@ -106,6 +106,11 @@ Only the public RSS feed of the plugin's English support forum on wordpress.org,
 Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the rule score after combining, with the points of each kind), `monomi_ai_adjustment` (the points the AI's correction moves the score), `monomi_level_thresholds`, `monomi_plugin_categories`, `monomi_recommendation` and `monomi_changelog_max_length` filters. `monomi_job_time_budget` sets the seconds one evidence job slice may use (default 20, at most half of `max_execution_time`).
 
 == Changelog ==
+
+= 1.1.0 =
+* New (experimental, off by default): AI fix suggestions. For a removed or changed function, class or hook that the theme, another plugin or a mu-plugin uses, "Suggest a fix" in Tools > Monomi asks the AI provider in Settings > Connectors for a fix of those lines and shows it as a diff. It uses the definition in the installed and the new version and the changelog. Monomi never changes files. Turn it on in the settings; it needs the capability to edit theme or plugin files.
+* New: `wp monomi suggest <slug>` and `POST /wp-json/monomi/v1/suggest`.
+* Change: the admin script and style are versioned by their modification time, so a browser no longer keeps an old copy after an update.
 
 = 1.0.0 =
 * First release on WordPress.org.
