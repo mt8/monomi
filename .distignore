@@ -21,3 +21,4 @@
 /.wordpress-org
 /.dev
 /.phpunit.result.cache
+/translations

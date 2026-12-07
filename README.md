@@ -104,6 +104,26 @@ To build the zip locally, use [wp-cli/dist-archive-command](https://github.com/w
 wp dist-archive . ./build
 ```
 
+## Translations
+
+The plugin does not bundle or load translation files: WordPress installs them from [translate.wordpress.org](https://translate.wordpress.org/projects/wp-plugins/monomi/). The Japanese translation is kept in `translations/` as the source to import there. The directory is not part of the plugin zip (`.distignore`).
+
+| File | Project on translate.wordpress.org |
+|---|---|
+| `translations/monomi-ja.po` | The plugin's strings: "Stable (latest release)" and "Development (trunk)" |
+| `translations/monomi-readme-ja.po` | `readme.txt`: "Stable Readme (latest release)" and "Development Readme (trunk)" |
+
+To upload: open the project's Japanese page, choose **Import Translations** at the bottom and select the file. To bring the files up to date with what is on translate.wordpress.org, use **Export** there (all current, as `.po`) and replace them.
+
+After strings change in the code, add the new ones to the plugin's file before translating them:
+
+```sh
+wp i18n make-pot . /tmp/monomi.pot --exclude=vendor,node_modules,tests,build,playground
+msgmerge --update --no-fuzzy-matching --backup=none translations/monomi-ja.po /tmp/monomi.pot
+```
+
+The readme's strings are cut by translate.wordpress.org from `readme.txt` (paragraphs as HTML), so they cannot be generated here: after a release, translate the new ones there, or add them to the file in the same form as its other entries, and import.
+
 ## Filters
 
 | Filter | Purpose |
