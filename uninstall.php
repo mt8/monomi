@@ -19,8 +19,8 @@ wp_clear_scheduled_hook( 'monomi_cleanup' );
 wp_unschedule_hook( 'monomi_run_job' );
 
 global $wpdb;
-// Cached remote data and job locks (transients monomi_info_*, monomi_sums_*, monomi_tplv_*, monomi_feed_*, monomi_job_lock_*, monomi_corehooks_*).
-foreach ( array( 'monomi_info_', 'monomi_sums_', 'monomi_tplv_', 'monomi_feed_', 'monomi_job_lock_', 'monomi_corehooks_' ) as $monomi_prefix ) {
+// Cached remote data, job locks and AI fix suggestions (transients monomi_info_*, monomi_sums_*, monomi_tplv_*, monomi_feed_*, monomi_job_lock_*, monomi_corehooks_*, monomi_fix_*).
+foreach ( array( 'monomi_info_', 'monomi_sums_', 'monomi_tplv_', 'monomi_feed_', 'monomi_job_lock_', 'monomi_corehooks_', 'monomi_fix_' ) as $monomi_prefix ) {
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 	$wpdb->query(
 		$wpdb->prepare(

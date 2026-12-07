@@ -31,15 +31,7 @@ class Plugin {
 	 */
 	public static function analyzer() {
 		if ( null === self::$analyzer ) {
-			/**
-			 * Filters the AI client (tests and custom integrations can replace it).
-			 *
-			 * @param Ai_Client $client Default client backed by wp_ai_client_prompt().
-			 */
-			$client = apply_filters( 'monomi_ai_client', new Wp_Ai_Client() );
-			if ( ! $client instanceof Ai_Client ) {
-				$client = new Wp_Ai_Client();
-			}
+			$client         = self::ai_client();
 			self::$analyzer = new Analyzer(
 				new Collector( new Changelog_Parser() ),
 				new Rule_Scorer(),
@@ -53,6 +45,30 @@ class Plugin {
 			);
 		}
 		return self::$analyzer;
+	}
+
+	/**
+	 * The AI client.
+	 *
+	 * @return Ai_Client
+	 */
+	public static function ai_client() {
+		/**
+		 * Filters the AI client (tests and custom integrations can replace it).
+		 *
+		 * @param Ai_Client $client Default client backed by wp_ai_client_prompt().
+		 */
+		$client = apply_filters( 'monomi_ai_client', new Wp_Ai_Client() );
+		return $client instanceof Ai_Client ? $client : new Wp_Ai_Client();
+	}
+
+	/**
+	 * The fix suggester.
+	 *
+	 * @return Fix_Suggester
+	 */
+	public static function suggester() {
+		return new Fix_Suggester( self::ai_client() );
 	}
 
 	/**
