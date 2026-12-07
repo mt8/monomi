@@ -1,7 +1,8 @@
 <?php
 /**
  * REST API: monomi/v1/scores (GET), monomi/v1/analyze (POST), monomi/v1/jobs/{id} (GET),
- * monomi/v1/jobs/{id}/run (POST), monomi/v1/templates (GET).
+ * monomi/v1/jobs/{id}/run (POST), monomi/v1/templates (GET), monomi/v1/suggest/preview (POST),
+ * monomi/v1/suggest (POST).
  *
  * @package MT8\Monomi
  */
@@ -95,6 +96,48 @@ class Rest_Controller {
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( self::class, 'get_templates' ),
 				'permission_callback' => array( self::class, 'permission' ),
+			)
+		);
+		$usage_args = array(
+			'slug'  => array(
+				'type'              => 'string',
+				'required'          => true,
+				'sanitize_callback' => array( self::class, 'sanitize_slug' ),
+			),
+			'usage' => array(
+				'type'        => 'integer',
+				'required'    => true,
+				'description' => 'Index of the usage in evidence.code.usages of the latest result.',
+			),
+		);
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/suggest/preview',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( self::class, 'suggest_preview' ),
+				'permission_callback' => array( self::class, 'permission' ),
+				'args'                => $usage_args,
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/suggest',
+			array(
+				'methods'             => \WP_REST_Server::CREATABLE,
+				'callback'            => array( self::class, 'suggest' ),
+				'permission_callback' => array( self::class, 'permission' ),
+				'args'                => $usage_args + array(
+					'token'           => array(
+						'type'        => 'string',
+						'description' => 'Optional: the token of a preview. When given, nothing is sent unless the lines are still the ones of that preview.',
+					),
+					'confirm_secrets' => array(
+						'type'        => 'boolean',
+						'default'     => false,
+						'description' => 'Send lines that look like they hold a password or key (the request is refused with monomi_fix_secrets otherwise).',
+					),
+				),
 			)
 		);
 	}
@@ -194,5 +237,77 @@ class Rest_Controller {
 				'plugins' => Plugin::analyzer()->template_overrides(),
 			)
 		);
+	}
+
+	/**
+	 * Builds the payload for a usage, after the checks every suggestion request needs.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return array|\WP_Error
+	 */
+	private static function suggest_request( \WP_REST_Request $request ) {
+		$analyzer = Plugin::analyzer();
+		$settings = $analyzer->store()->settings();
+		if ( empty( $settings['ai_fix_suggestions'] ) ) {
+			return new \WP_Error( 'monomi_fix_off', __( 'AI fix suggestions are turned off in the settings.', 'monomi' ), array( 'status' => 403 ) );
+		}
+		$result = $analyzer->store()->get( (string) $request['slug'] );
+		if ( ! $result ) {
+			return new \WP_Error( 'monomi_fix_not_found', __( 'This usage was not found. Analyze the plugin again.', 'monomi' ), array( 'status' => 404 ) );
+		}
+		// The capability for this kind of file is checked before anything is read or fetched.
+		$index = (int) $request['usage'];
+		$type  = isset( $result['evidence']['code']['usages'][ $index ]['component_type'] ) ? (string) $result['evidence']['code']['usages'][ $index ]['component_type'] : '';
+		if ( '' !== $type && ! Fix_Suggester::allowed( $type ) ) {
+			return new \WP_Error( 'rest_forbidden', __( 'Sorry, you are not allowed to see the code of this file.', 'monomi' ), array( 'status' => rest_authorization_required_code() ) );
+		}
+		return Fix_Suggester::request( $result, $index );
+	}
+
+	/**
+	 * POST /suggest/preview: the exact lines that would be sent to the AI provider. Sends nothing.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function suggest_preview( \WP_REST_Request $request ) {
+		$payload = self::suggest_request( $request );
+		return is_wp_error( $payload ) ? $payload : rest_ensure_response( Fix_Suggester::preview( $payload ) );
+	}
+
+	/**
+	 * POST /suggest: sends the lines around a usage to the AI provider and returns the suggestion
+	 * with what was sent.
+	 *
+	 * @param \WP_REST_Request $request Request.
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function suggest( \WP_REST_Request $request ) {
+		$payload = self::suggest_request( $request );
+		if ( is_wp_error( $payload ) ) {
+			return $payload;
+		}
+		// With the token of a preview, what is sent must be what that preview showed.
+		if ( null !== $request['token'] && ! hash_equals( $payload['token'], (string) $request['token'] ) ) {
+			return new \WP_Error( 'monomi_fix_stale', __( 'The file has changed since you were shown these lines. Check them again.', 'monomi' ), array( 'status' => 409 ) );
+		}
+		// Lines that may hold a password or key are not sent until the user has seen them and agreed.
+		if ( $payload['secrets'] && ! $request['confirm_secrets'] ) {
+			return new \WP_Error(
+				'monomi_fix_secrets',
+				__( 'Nothing was sent: some of the lines around this usage look like they contain a password or key.', 'monomi' ),
+				array(
+					'status' => 409,
+					'lines'  => $payload['secrets'],
+				)
+			);
+		}
+		$result = Plugin::suggester()->suggest( $payload, $payload['code'], get_user_locale() );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		// What was sent is returned with the answer, so it can be shown.
+		$result['sent'] = $payload['sent'];
+		return rest_ensure_response( Fix_Suggester::with_diff( $result ) );
 	}
 }

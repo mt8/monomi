@@ -494,6 +494,116 @@ class CodeEvidenceTest extends WP_UnitTestCase {
 		$this->assertArrayNotHasKey( 'code', $response->get_data()['evidence'] );
 	}
 
+	private function rest_suggest( $route, array $params ) {
+		$request = new WP_REST_Request( 'POST', '/monomi/v1/' . $route );
+		$request->set_body_params( $params );
+		return rest_do_request( $request );
+	}
+
+	public function test_fix_suggestion_needs_the_setting_and_the_capability() {
+		$result = Plugin::analyzer()->analyze( self::SLUG );
+		$this->assertStringNotContainsString( 'MONOMI_CODE_MARKER', $this->client->last_prompt, 'The analysis never sends code.' );
+		$index = null;
+		foreach ( $result['evidence']['code']['usages'] as $i => $usage ) {
+			if ( 'mfl_old_api' === $usage['name'] ) {
+				$index = $i;
+			}
+		}
+		$this->assertNotNull( $index );
+		$params = array(
+			'slug'  => self::SLUG,
+			'usage' => $index,
+		);
+		wp_set_current_user( self::factory()->user->create( array( 'role' => 'administrator' ) ) );
+		if ( is_multisite() ) {
+			grant_super_admin( get_current_user_id() );
+		}
+
+		// Off by default.
+		$off = $this->rest_suggest( 'suggest/preview', $params );
+		$this->assertSame( 403, $off->get_status() );
+		$this->assertSame( 'monomi_fix_off', $off->get_data()['code'] );
+
+		$on = static function ( $value ) {
+			return array_merge( is_array( $value ) ? $value : array(), array( 'ai_fix_suggestions' => true ) );
+		};
+		add_filter( 'option_monomi_settings', $on, 20 );
+		add_filter( 'default_option_monomi_settings', $on, 20 );
+
+		// The preview shows the lines and sends nothing.
+		$calls   = $this->client->calls;
+		$preview = $this->rest_suggest( 'suggest/preview', $params );
+		$this->assertSame( 200, $preview->get_status() );
+		$data = $preview->get_data();
+		$this->assertSame( $calls, $this->client->calls );
+		$this->assertSame( 1, $data['sent']['code']['start'] );
+		$this->assertStringContainsString( 'MONOMI_CODE_MARKER', implode( "\n", $data['sent']['code']['lines'] ) );
+		$this->assertSame( 'includes/functions.php', $data['sent']['definition']['path'] );
+		$this->assertStringContainsString( 'function mfl_old_api', implode( "\n", $data['sent']['definition']['lines'] ) );
+
+		// With the token of a preview that no longer matches: nothing is sent.
+		$stale = $this->rest_suggest( 'suggest', $params + array( 'token' => 'x' ) );
+		$this->assertSame( 409, $stale->get_status() );
+		$this->assertSame( $calls, $this->client->calls );
+
+		$this->client->response = wp_json_encode(
+			array(
+				'can_fix'     => true,
+				'fix_type'    => 'guard',
+				'start_line'  => 4,
+				'end_line'    => 4,
+				'replacement' => "\t\$value = function_exists( 'mfl_old_api' ) ? mfl_old_api( 'MONOMI_CODE_MARKER' ) : 'MONOMI_CODE_MARKER';",
+				'explanation' => 'Adds an existence check.',
+				'confidence'  => 'low',
+			)
+		);
+		// One request: the lines are sent, and returned with the answer.
+		$fix = $this->rest_suggest( 'suggest', $params );
+		$this->assertSame( $data['sent'], $fix->get_data()['sent'] );
+		$this->assertSame( 200, $fix->get_status() );
+		$this->assertSame( $calls + 1, $this->client->calls );
+		$this->assertStringContainsString( 'MONOMI_CODE_MARKER', $this->client->last_prompt );
+		$this->assertSame( 'suggested', $fix->get_data()['status'] );
+		$ops = array_column( $fix->get_data()['diff'], 'text', 'op' );
+		$this->assertStringContainsString( "\t\$value = mfl_old_api(", $ops['-'] );
+		$this->assertStringContainsString( 'function_exists', $ops['+'] );
+		$this->assertStringContainsString( 'MONOMI_CODE_MARKER', file_get_contents( get_stylesheet_directory() . '/functions.php' ) );
+		$this->assertStringNotContainsString( 'function_exists( \'mfl_old_api\' )', file_get_contents( get_stylesheet_directory() . '/functions.php' ), 'Nothing is written.' );
+
+		// A line that looks like a key near the usage: nothing is sent until it is confirmed.
+		$theme_file = get_stylesheet_directory() . '/functions.php';
+		$original   = file_get_contents( $theme_file );
+		file_put_contents( $theme_file, str_replace( "\t\$cart  = MFL_Cart::make();", "\t\$cart  = MFL_Cart::make( 'Zx9kQ2mVb7Lp4RtY' );", $original ) );
+		$calls   = $this->client->calls;
+		$refused = $this->rest_suggest( 'suggest', $params );
+		$this->assertSame( 409, $refused->get_status() );
+		$this->assertSame( 'monomi_fix_secrets', $refused->get_data()['code'] );
+		$this->assertSame( 5, $refused->get_data()['data']['lines'][0]['line'] );
+		$this->assertSame( $calls, $this->client->calls );
+		$confirmed = $this->rest_suggest( 'suggest', $params + array( 'confirm_secrets' => true ) );
+		file_put_contents( $theme_file, $original );
+		$this->assertSame( 200, $confirmed->get_status() );
+		$this->assertSame( $calls + 1, $this->client->calls );
+
+		// Without the capability to edit theme files (as with DISALLOW_FILE_EDIT): no code is shown.
+		$no_edit = static function ( $caps ) {
+			unset( $caps['edit_themes'] );
+			return $caps;
+		};
+		add_filter( 'user_has_cap', $no_edit );
+		$map = static function ( $caps, $cap ) {
+			return 'edit_themes' === $cap ? array( 'do_not_allow' ) : $caps;
+		};
+		add_filter( 'map_meta_cap', $map, 10, 2 );
+		$denied = $this->rest_suggest( 'suggest/preview', $params );
+		remove_filter( 'user_has_cap', $no_edit );
+		remove_filter( 'map_meta_cap', $map, 10 );
+		remove_filter( 'option_monomi_settings', $on, 20 );
+		remove_filter( 'default_option_monomi_settings', $on, 20 );
+		$this->assertSame( rest_authorization_required_code(), $denied->get_status() );
+		$this->assertSame( 'rest_forbidden', $denied->get_data()['code'] );
+	}
+
 	private static function copy_dir( $from, $to ) {
 		wp_mkdir_p( $to );
 		$iterator = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $from, FilesystemIterator::SKIP_DOTS ), RecursiveIteratorIterator::SELF_FIRST );

@@ -39,6 +39,7 @@ class Store {
 		'max_package_mb'      => 64,
 		'check_forum'         => true,
 		'ai_send_forum'       => true,
+		'ai_fix_suggestions'  => false,
 	);
 
 	/**
@@ -228,6 +229,7 @@ class Store {
 			'max_package_mb'      => max( 1, min( 512, absint( isset( $input['max_package_mb'] ) ? $input['max_package_mb'] : self::DEFAULT_SETTINGS['max_package_mb'] ) ) ),
 			'check_forum'         => $flag( 'check_forum' ),
 			'ai_send_forum'       => $flag( 'ai_send_forum' ),
+			'ai_fix_suggestions'  => $flag( 'ai_fix_suggestions' ),
 		);
 	}
 
@@ -284,7 +286,7 @@ class Store {
 	 */
 	public static function delete_caches() {
 		global $wpdb;
-		$prefixes = array( 'monomi_info_', Evidence\Remote_Fetcher::CHECKSUMS_PREFIX, Evidence\Template_Checker::VERSION_PREFIX, Evidence\Forum_Monitor::FEED_PREFIX, Evidence\Job_Runner::LOCK_PREFIX );
+		$prefixes = array( 'monomi_info_', Evidence\Remote_Fetcher::CHECKSUMS_PREFIX, Evidence\Template_Checker::VERSION_PREFIX, Evidence\Forum_Monitor::FEED_PREFIX, Evidence\Job_Runner::LOCK_PREFIX, Fix_Suggester::CACHE_PREFIX );
 		$deleted  = 0;
 		foreach ( $prefixes as $prefix ) {
 			foreach ( array( '_transient_', '_transient_timeout_' ) as $kind ) {

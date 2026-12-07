@@ -1,6 +1,6 @@
 <?php
 /**
- * WP-CLI commands: `wp monomi list`, `wp monomi analyze`, `wp monomi diff`, `wp monomi forum`, `wp monomi templates`, `wp monomi cleanup`.
+ * WP-CLI commands: `wp monomi list`, `wp monomi analyze`, `wp monomi diff`, `wp monomi suggest`, `wp monomi forum`, `wp monomi templates`, `wp monomi cleanup`.
  *
  * @package MT8\Monomi
  */
@@ -311,6 +311,167 @@ class Cli {
 			);
 		}
 		\WP_CLI\Utils\format_items( 'table', $rows, array( 'name', 'kind', 'how', 'component', 'file', 'guarded', 'verified' ) );
+	}
+
+	/**
+	 * Suggests a fix for code of this site that uses something an update removes or changes (experimental).
+	 *
+	 * Sends about 30 lines around the usage, and the definition of the changed symbol in the
+	 * installed plugin, to the AI provider configured in Settings > Connectors. The lines are
+	 * shown first and sent only after you confirm. Nothing is written to any file.
+	 * Requires "AI fix suggestions" to be on in Tools > Monomi > Settings, and a code diff
+	 * from `wp monomi analyze <slug>`.
+	 *
+	 * ## OPTIONS
+	 *
+	 * <slug>
+	 * : Plugin slug.
+	 *
+	 * [--usage=<number>]
+	 * : Which usage (the number in the list shown without this option).
+	 *
+	 * [--yes]
+	 * : Send without asking.
+	 *
+	 * [--allow-secrets]
+	 * : With --yes, also send lines that look like they contain a password or key.
+	 *
+	 * [--format=<format>]
+	 * : Output format.
+	 * ---
+	 * default: table
+	 * options:
+	 *   - table
+	 *   - json
+	 * ---
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp monomi suggest woocommerce
+	 *     wp monomi suggest woocommerce --usage=1
+	 *
+	 * @param array $args       Positional args.
+	 * @param array $assoc_args Assoc args.
+	 * @return void
+	 */
+	public function suggest( $args, $assoc_args ) {
+		$slug     = isset( $args[0] ) ? (string) $args[0] : '';
+		$json     = isset( $assoc_args['format'] ) && 'json' === $assoc_args['format'];
+		$analyzer = Plugin::analyzer();
+		$result   = $analyzer->store()->get( $slug );
+		if ( ! $result || empty( $result['evidence']['code']['status'] ) || 'complete' !== $result['evidence']['code']['status'] ) {
+			\WP_CLI::error( sprintf( 'No code diff for %1$s. Run: wp monomi analyze %1$s', $slug ) );
+			return;
+		}
+		$usages = $result['evidence']['code']['usages'];
+		if ( ! isset( $assoc_args['usage'] ) ) {
+			$rows = array();
+			foreach ( $usages as $index => $usage ) {
+				if ( Fix_Suggester::eligible( $usage ) ) {
+					$rows[] = array(
+						'usage'     => $index + 1,
+						'name'      => $usage['name'],
+						'kind'      => $usage['kind'],
+						'component' => $usage['component_type'] . ':' . $usage['component'],
+						'file'      => $usage['path'] . ':' . $usage['line'],
+					);
+				}
+			}
+			if ( ! $rows ) {
+				\WP_CLI::success( 'No usage a fix can be suggested for.' );
+				return;
+			}
+			\WP_CLI\Utils\format_items( $json ? 'json' : 'table', $rows, array( 'usage', 'name', 'kind', 'component', 'file' ) );
+			if ( ! $json ) {
+				\WP_CLI::line( sprintf( 'Suggest a fix with: wp monomi suggest %s --usage=<number>', $slug ) );
+			}
+			return;
+		}
+		if ( empty( $analyzer->store()->settings()['ai_fix_suggestions'] ) ) {
+			\WP_CLI::error( 'AI fix suggestions are off. They send code of this site to the AI provider; turn them on in Tools > Monomi > Settings.' );
+			return;
+		}
+		$suggester = Plugin::suggester();
+		if ( ! $suggester->is_available() ) {
+			\WP_CLI::error( 'No AI provider is configured in Settings > Connectors.' );
+			return;
+		}
+		$payload = Fix_Suggester::request( $result, (int) $assoc_args['usage'] - 1 );
+		if ( is_wp_error( $payload ) ) {
+			\WP_CLI::error( $payload->get_error_message() );
+			return;
+		}
+		$sent     = $payload['sent'];
+		$numbered = static function ( array $block, $prefix = '' ) {
+			foreach ( array_values( $block['lines'] ) as $i => $text ) {
+				\WP_CLI::line( sprintf( '%s%5d| %s', $prefix, $block['start'] + $i, $text ) );
+			}
+		};
+		if ( ! $json ) {
+			\WP_CLI::line( sprintf( 'These lines will be sent to the AI provider (%s:%s / %s):', $sent['usage']['component_type'], $sent['usage']['component'], $sent['usage']['path'] ) );
+			$numbered( $sent['code'] );
+			if ( isset( $sent['definition'] ) ) {
+				\WP_CLI::line( sprintf( 'And the definition in %s %s (%s):', $slug, $sent['plugin']['installed'], $sent['definition']['path'] ) );
+				$numbered( $sent['definition'] );
+			}
+			if ( isset( $sent['new_version']['lines'] ) ) {
+				\WP_CLI::line( sprintf( 'And the same in %s %s (%s):', $slug, $sent['plugin']['new'], $sent['new_version']['path'] ) );
+				$numbered( $sent['new_version'] );
+			} elseif ( isset( $sent['new_version'] ) ) {
+				\WP_CLI::line( sprintf( 'New version: %s.', $sent['new_version']['status'] ) );
+			}
+			if ( ! empty( $sent['changelog'] ) ) {
+				\WP_CLI::line( 'And these changelog lines:' );
+				foreach ( $sent['changelog'] as $text ) {
+					\WP_CLI::line( '  ' . $text );
+				}
+			}
+		}
+		if ( $payload['secrets'] ) {
+			\WP_CLI::warning( 'These lines look like they contain a password or key:' );
+			foreach ( $payload['secrets'] as $secret ) {
+				\WP_CLI::line( sprintf( '%5d| %s', $secret['line'], $secret['text'] ) );
+			}
+			if ( ! empty( $assoc_args['yes'] ) && empty( $assoc_args['allow-secrets'] ) ) {
+				\WP_CLI::error( 'Nothing was sent. Add --allow-secrets to send them anyway.' );
+				return;
+			}
+		}
+		if ( empty( $assoc_args['yes'] ) ) {
+			\WP_CLI::confirm( $payload['secrets'] ? 'Send these lines anyway?' : 'Send these lines? Check that they contain no passwords or keys.' );
+		}
+		$fix = $suggester->suggest( $payload, $payload['code'], get_locale() );
+		if ( is_wp_error( $fix ) ) {
+			\WP_CLI::error( $fix->get_error_message() );
+			return;
+		}
+		if ( $json ) {
+			\WP_CLI::line( (string) wp_json_encode( $fix, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) );
+			return;
+		}
+		if ( 'suggested' !== $fix['status'] ) {
+			\WP_CLI::warning( 'syntax' === $fix['reason'] ? 'The AI provider suggested a change that would break the file; not shown.' : 'No change suggested. ' . $fix['explanation'] );
+			return;
+		}
+		\WP_CLI::line( '' );
+		$types = array(
+			'replace' => 'Replacement: uses what replaces it in the new version.',
+			'remove'  => 'Removes the code: it no longer has an effect after the update.',
+			'guard'   => 'Existence check only: avoids the error, but the feature stops working. No replacement was found.',
+		);
+		\WP_CLI::line( isset( $types[ $fix['fix_type'] ] ) ? $types[ $fix['fix_type'] ] : $types['guard'] );
+		if ( in_array( 'risky_code', $fix['warnings'], true ) ) {
+			\WP_CLI::warning( 'The suggestion adds code that runs commands or code, reaches the network, writes files or changes users or options. A fix for a removed function should not need that.' );
+		}
+		\WP_CLI::line( sprintf( '--- %s', $sent['usage']['path'] ) );
+		foreach ( Fix_Suggester::with_diff( $fix )['diff'] as $row ) {
+			$text = sprintf( '%5s %s %s', null === $row['old'] ? $row['new'] : $row['old'], $row['op'], str_replace( '%', '%%', $row['text'] ) );
+			\WP_CLI::line( ' ' === $row['op'] ? str_replace( '%%', '%', $text ) : \WP_CLI::colorize( ( '-' === $row['op'] ? '%r' : '%g' ) . $text . '%n' ) );
+		}
+		\WP_CLI::line( '' );
+		\WP_CLI::line( $fix['explanation'] );
+		\WP_CLI::line( sprintf( 'Confidence: %s.%s%s', $fix['confidence'], in_array( 'still_mentions', $fix['warnings'], true ) ? ' The suggestion still uses the name: check that it is behind an existence check.' : '', in_array( 'syntax_unchecked', $fix['warnings'], true ) ? ' The syntax of the result could not be checked.' : '' ) );
+		\WP_CLI::warning( 'A suggestion from AI, not a verified fix. Review it, apply it yourself and test on staging. Monomi does not change files.' );
 	}
 
 	/**

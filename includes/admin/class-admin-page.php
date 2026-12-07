@@ -12,6 +12,7 @@ use MT8\Monomi\Evidence\Code_Differ;
 use MT8\Monomi\Evidence\Forum_Monitor;
 use MT8\Monomi\Evidence\Template_Checker;
 use MT8\Monomi\Evidence\Usage_Scanner;
+use MT8\Monomi\Fix_Suggester;
 use MT8\Monomi\Plugin;
 use MT8\Monomi\Rule_Scorer;
 use MT8\Monomi\Score_Composer;
@@ -110,6 +111,18 @@ class Admin_Page {
 	}
 
 	/**
+	 * Version for an asset URL: the file's modification time, so an edited file is never served
+	 * from the browser cache (the plugin version when the time cannot be read).
+	 *
+	 * @param string $relative Path relative to the plugin directory.
+	 * @return string
+	 */
+	private static function asset_version( $relative ) {
+		$time = filemtime( plugin_dir_path( PLUGIN_FILE ) . $relative );
+		return $time ? (string) $time : VERSION;
+	}
+
+	/**
 	 * Enqueues assets on the plugin's screens.
 	 *
 	 * @param string $hook_suffix Hook suffix.
@@ -121,8 +134,8 @@ class Admin_Page {
 			return;
 		}
 		$base = plugin_dir_url( PLUGIN_FILE );
-		wp_enqueue_style( 'monomi-admin', $base . 'assets/admin.css', array(), VERSION );
-		wp_enqueue_script( 'monomi-admin', $base . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n' ), VERSION, true );
+		wp_enqueue_style( 'monomi-admin', $base . 'assets/admin.css', array(), self::asset_version( 'assets/admin.css' ) );
+		wp_enqueue_script( 'monomi-admin', $base . 'assets/admin.js', array( 'wp-api-fetch', 'wp-i18n' ), self::asset_version( 'assets/admin.js' ), true );
 		wp_set_script_translations( 'monomi-admin', 'monomi' );
 
 		$data = array(
@@ -473,8 +486,18 @@ class Admin_Page {
 									<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[ai_send_forum]" value="1" <?php checked( ! empty( $settings['ai_send_forum'] ) ); ?> />
 									<?php esc_html_e( 'Include support forum reports: counts, and the titles and dates of up to 15 bug-like topics since the release (never their text or authors).', 'monomi' ); ?>
 								</label>
-								<p class="description"><?php esc_html_e( 'Always sent: plugin name, slug, versions, changelog, WordPress and PHP versions, active theme name. Never sent: site URL, users, content, option values, theme or plugin code.', 'monomi' ); ?></p>
+								<p class="description"><?php esc_html_e( 'Always sent: plugin name, slug, versions, changelog, WordPress and PHP versions, active theme name. Never sent: site URL, users, content, option values, theme or plugin code (except with the fix suggestions below).', 'monomi' ); ?></p>
 							</fieldset>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'AI fix suggestions (experimental)', 'monomi' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( $name ); ?>[ai_fix_suggestions]" value="1" <?php checked( ! empty( $settings['ai_fix_suggestions'] ) ); ?> />
+								<?php esc_html_e( 'Allow asking the AI provider how to fix code of this site that uses something an update removes or changes.', 'monomi' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Off by default, because it sends code of your theme, plugins or mu-plugins to the AI provider: about 30 lines around one usage, and the definition of the changed function in the plugin being updated. Nothing is sent until you click "Suggest a fix" for a usage; that click sends the lines, and they are shown with the answer. Turn this on only if the code of this site holds no passwords or keys. Suggestions are only shown; Monomi never changes files. Requires the capability to edit theme or plugin files.', 'monomi' ); ?></p>
 						</td>
 					</tr>
 				</table>
@@ -1138,6 +1161,8 @@ class Admin_Page {
 		$c      = $r['evidence']['code'];
 		$kinds  = self::code_kind_labels();
 		$usages = self::code_usage_labels();
+		$fixes  = ! empty( Plugin::analyzer()->store()->settings()['ai_fix_suggestions'] ) && Plugin::analyzer()->ai_available();
+		$denied = 0;
 		?>
 		<?php if ( 'pending' === $c['status'] ) : ?>
 			<p class="description"><?php esc_html_e( 'Being checked…', 'monomi' ); ?></p>
@@ -1225,10 +1250,13 @@ class Admin_Page {
 						<th scope="col"><?php esc_html_e( 'Used by', 'monomi' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'File:line', 'monomi' ); ?></th>
 						<th scope="col"><?php esc_html_e( 'Note', 'monomi' ); ?></th>
+						<?php if ( $fixes ) : ?>
+							<th scope="col" class="monomi-fix-col"><?php esc_html_e( 'AI fix', 'monomi' ); ?></th>
+						<?php endif; ?>
 					</tr>
 				</thead>
 				<tbody>
-					<?php foreach ( $c['usages'] as $usage ) : ?>
+					<?php foreach ( $c['usages'] as $index => $usage ) : ?>
 						<tr class="monomi-usage-<?php echo esc_attr( $usage['signal'] ); ?>">
 							<td><code><?php echo esc_html( $usage['name'] ); ?></code></td>
 							<td><?php echo esc_html( isset( $kinds[ $usage['kind'] ] ) ? $kinds[ $usage['kind'] ] : $usage['kind'] ); ?></td>
@@ -1246,6 +1274,19 @@ class Admin_Page {
 								echo esc_html( implode( ', ', $notes ) );
 								?>
 							</td>
+							<?php if ( $fixes ) : ?>
+								<td class="monomi-fix-col">
+									<?php if ( Fix_Suggester::eligible( $usage ) ) : ?>
+										<?php if ( Fix_Suggester::allowed( $usage['component_type'] ) ) : ?>
+											<button type="button" class="button button-small monomi-suggest" aria-expanded="false" data-slug="<?php echo esc_attr( $r['slug'] ); ?>" data-usage="<?php echo esc_attr( $index ); ?>"><?php esc_html_e( 'Suggest a fix', 'monomi' ); ?></button>
+										<?php else : ?>
+											<?php ++$denied; ?>
+										<?php endif; ?>
+									<?php else : ?>
+										<span aria-hidden="true">—</span>
+									<?php endif; ?>
+								</td>
+							<?php endif; ?>
 						</tr>
 					<?php endforeach; ?>
 					<?php foreach ( $c['posts'] as $post ) : ?>
@@ -1260,11 +1301,17 @@ class Admin_Page {
 								?>
 							</td>
 							<td></td>
+							<?php if ( $fixes ) : ?>
+								<td class="monomi-fix-col"><span aria-hidden="true">—</span></td>
+							<?php endif; ?>
 						</tr>
 					<?php endforeach; ?>
 				</tbody>
 			</table>
 			</div>
+			<?php if ( $denied > 0 ) : ?>
+				<p class="description"><?php esc_html_e( 'AI fix suggestions show code of this site, so they need the capability to edit theme or plugin files. Your account does not have it (sites that set DISALLOW_FILE_EDIT remove it from everyone); WP-CLI can still be used: wp monomi suggest', 'monomi' ); ?></p>
+			<?php endif; ?>
 			<?php if ( $c['usage_total'] > count( $c['usages'] ) ) : ?>
 				<p class="description">
 					<?php
