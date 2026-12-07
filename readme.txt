@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,7 +107,7 @@ Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the 
 
 == Changelog ==
 
-= 1.2.0 =
+= 1.1.1 =
 * New: an upgrade notice that describes a breaking change, an incompatibility, a migration, or a manual or database update adds 12 points. A request to back up does not.
 * Change: the 5-point discount for a code diff that finds no use is no longer given while "possible" uses (object method calls, REST URLs) remain unverified. Stored results are re-scored.
 
