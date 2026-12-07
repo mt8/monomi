@@ -161,6 +161,7 @@ class Collector {
 			'versions_in_range'   => max( $range['versions_in_range'], $released ),
 			'security'            => $range['security'] || $this->parser->mentions_security( $upgrade_notice ),
 			'upgrade_notice'      => $upgrade_notice,
+			'upgrade_breaking'    => $this->parser->mentions_breaking( $upgrade_notice ),
 			'requires_plugins'    => $requires_plugins,
 			'dependents'          => $this->dependents( $pending['slug'], $file ),
 			'category'            => self::detect_category( $pending['slug'], $tags, $requires_plugins ),

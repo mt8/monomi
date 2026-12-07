@@ -82,4 +82,16 @@ class ChangelogParserTest extends TestCase {
 		$entries = $this->parser->parse( '<h4>1.0</h4><script>alert(1)</script><p>ok</p>' );
 		$this->assertSame( 'ok', $entries[0]['text'] );
 	}
+
+	public function test_breaking_upgrade_notice() {
+		$this->assertTrue( $this->parser->mentions_breaking( 'This release includes a breaking change.' ) );
+		$this->assertTrue( $this->parser->mentions_breaking( 'Incompatible with the previous checkout template.' ) );
+		$this->assertTrue( $this->parser->mentions_breaking( 'A database update runs on activation.' ) );
+		$this->assertTrue( $this->parser->mentions_breaking( '手動で更新してください。' ) );
+		$this->assertTrue( $this->parser->mentions_breaking( '旧バージョンのアドオンとは互換性がありません。' ) );
+		$this->assertFalse( $this->parser->mentions_breaking( 'Please backup your database before updating.' ), 'A request to back up is not a breaking change.' );
+		$this->assertFalse( $this->parser->mentions_breaking( 'Compatible with WordPress 7.1.' ) );
+		$this->assertFalse( $this->parser->mentions_breaking( 'WordPress 7.1 との互換性を確認しました。' ) );
+		$this->assertFalse( $this->parser->mentions_breaking( '' ) );
+	}
 }

@@ -157,6 +157,21 @@ class Changelog_Parser {
 	}
 
 	/**
+	 * Whether an upgrade notice describes a breaking change. A request to back up is not enough,
+	 * and neither is a statement that something is compatible.
+	 *
+	 * @param string $text Upgrade notice.
+	 * @return bool
+	 */
+	public function mentions_breaking( $text ) {
+		$text = trim( wp_strip_all_tags( (string) $text ) );
+		if ( '' === $text ) {
+			return false;
+		}
+		return (bool) preg_match( '/\b(?:breaking(?:\s+change)?|incompatib\w*|migrat\w*|manual(?:ly)?\s+(?:update|upgrade|intervention)|database\s+(?:update|upgrade|migration|changes?))|破壊的|非互換|互換性(?:が|は|を)?(?:ない|なく|失|あり|保て|維持でき)|手動で(?:の)?(?:更新|アップデート|アップグレード)|移行/iu', $text );
+	}
+
+	/**
 	 * Converts a changelog (HTML or text) into plain lines. Headings are marked with "## ".
 	 *
 	 * @param string $changelog Changelog.

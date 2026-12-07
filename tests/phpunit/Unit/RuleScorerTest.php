@@ -250,15 +250,32 @@ class RuleScorerTest extends TestCase {
 
 	public function test_code_without_usage_lowers_score_and_sets_medium_floor() {
 		$base = $this->scorer->score( $this->ctx( array( 'changelog_available' => false ) ) );
-		$r    = $this->scorer->score( $this->ctx( array( 'changelog_available' => false ) ), $this->code( array( 'possible' => 2 ), 'complete', 25 ) );
+		$r    = $this->scorer->score( $this->ctx( array( 'changelog_available' => false ) ), $this->code( array(), 'complete', 25 ) );
 		$this->assertSame( self::combined( $base['score'], 5 ) - 5, $r['score'], 'API churn +5 is combined; no usage −5 is taken off after.' );
 		$this->assertSame( -5, $r['groups']['negative'] );
 		$this->assertSame( 'low', $base['confidence'] );
 		$this->assertSame( 'medium', $r['confidence'] );
 		$ids = $this->ids( $r );
 		$this->assertContains( 'code_no_usage', $ids );
-		$this->assertContains( 'code_possible_usage', $ids );
 		$this->assertContains( 'code_api_churn', $ids );
+	}
+
+	public function test_possible_usage_withholds_the_no_use_discount() {
+		$base = $this->scorer->score( $this->ctx( array( 'changelog_available' => false ) ) );
+		$r    = $this->scorer->score( $this->ctx( array( 'changelog_available' => false ) ), $this->code( array( 'possible' => 2 ), 'complete', 25 ) );
+		$this->assertSame( self::combined( $base['score'], 5 ), $r['score'] );
+		$this->assertSame( 0, $r['groups']['negative'] );
+		$this->assertNotContains( 'code_no_usage', $this->ids( $r ) );
+		$this->assertContains( 'code_possible_usage', $this->ids( $r ) );
+		$this->assertSame( 'medium', $r['confidence'] );
+	}
+
+	public function test_breaking_upgrade_notice_adds_points() {
+		$plain  = $this->scorer->score( $this->ctx() );
+		$notice = $this->scorer->score( $this->ctx( array( 'upgrade_breaking' => true ) ) );
+		$this->assertSame( 12, $this->points( $notice, 'upgrade_breaking' ) );
+		$this->assertNull( $this->points( $plain, 'upgrade_breaking' ) );
+		$this->assertGreaterThan( $plain['score'], $notice['score'] );
 	}
 
 	public function test_unfinished_code_diff_adds_nothing() {

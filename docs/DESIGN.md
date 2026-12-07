@@ -399,7 +399,7 @@ The comparison of zip, SVN and Trac is in §14.5. The conclusion: **the zip is t
 | `code_handle_removed_used` | 4 each | 8 | A handle the theme etc. depends on or dequeues is removed |
 | `code_deprecated_used` | 2 each | 6 | Uses something newly deprecated (notices only) |
 | `code_api_churn` | 5 | 5 | 20 or more public symbols are removed (regardless of usages) |
-| `code_no_usage` | -5 | — | The analysis finished and found no usages at all (§15) |
+| `code_no_usage` | -5 | — | The analysis finished and found no usages, verified or possible (§15) |
 
 Confidence: once the code diff finishes, rule confidence is at least `medium`. If usages are found, `high`.
 
@@ -581,7 +581,7 @@ Policy: **the code diff uses the zip + checksums as its main source**. An optimi
 | D4 | Code diff information sent to the AI | **Only names, component slugs, relative paths and line numbers**. No code | §4.2 |
 | D5 | Sending forum titles to the AI | **Yes, up to 15**. No bodies | Public information, treated as untrusted input (§4.2, §13.4) |
 | D6 | Searching posts for removed blocks and shortcodes | **Yes, counts only**. Published posts only, with a `LIMIT`. Runs only when a block is removed | §13.3 |
-| D7 | Deduction for "no usages" | **-5** | A finished code diff that finds no usages is reasonable evidence (§13.3) |
+| D7 | Deduction for "no usages" | **-5** | A finished code diff that finds no usages is reasonable evidence; not given while possible (unverified) uses remain (§13.3) |
 | D8 | Evaluating theme and core updates | **Later** (§11) | The plugin focuses on plugin updates in combination first. Theme zips are available (§14.2), so the code diff mechanism can be reused (§1) |
 | D9 | Initial set of template overrides | **WooCommerce, The Events Calendar, LearnPress + the generic check** | §13.2 |
 
