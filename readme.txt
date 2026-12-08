@@ -110,6 +110,7 @@ Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the 
 = 1.1.1 =
 * New: an upgrade notice that describes a breaking change, an incompatibility, a migration, or a manual or database update adds 12 points. A request to back up does not.
 * Change: the 5-point discount for a code diff that finds no use is no longer given while "possible" uses (object method calls, REST URLs) remain unverified. Stored results are re-scored.
+* Tested up to WordPress 7.2.
 
 = 1.1.0 =
 * New (experimental, off by default): AI fix suggestions. For a removed or changed function, class or hook that the theme, another plugin or a mu-plugin uses, "Suggest a fix" in Tools > Monomi asks the AI provider in Settings > Connectors for a fix of those lines and shows it as a diff. It uses the definition in the installed and the new version and the changelog. Monomi never changes files. Turn it on in the settings; it needs the capability to edit theme or plugin files.
