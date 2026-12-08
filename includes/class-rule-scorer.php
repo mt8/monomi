@@ -37,6 +37,7 @@ class Rule_Scorer {
 		'dependents_per_item'        => 5,
 		'dependents_max'             => 15,
 		'requires_plugins'           => 3,
+		'upgrade_breaking'           => 12,
 		'risky_category'             => 10,
 		'very_recent_days'           => 3,
 		'recent_days'                => 7,
@@ -83,8 +84,9 @@ class Rule_Scorer {
 	 * Version of the way scores are put together. Stored results with an older one are
 	 * re-scored from their stored signals and evidence (Analyzer::rescore_stored()).
 	 * 2: Monomi 0.9.1, the env hash counts PHP as major.minor (stored hashes are moved over).
+	 * 3: Monomi 1.1.1, the no-usage discount is withheld while possible (unverified) uses remain.
 	 */
-	const SCORING_VERSION = 2;
+	const SCORING_VERSION = 3;
 
 	/**
 	 * Signals about the site rather than the size of the change (kind `site`).
@@ -153,6 +155,7 @@ class Rule_Scorer {
 	 *     @type int         $versions_in_range   Number of versions between installed and new.
 	 *     @type bool        $security            Whether the changelog mentions a security fix.
 	 *     @type string[]    $requires_plugins    Plugins this plugin depends on.
+	 *     @type bool        $upgrade_breaking    Whether the upgrade notice describes a breaking change.
 	 *     @type string[]    $dependents          Installed plugins that depend on this plugin.
 	 *     @type string|null $category            Detected category.
 	 * }
@@ -227,6 +230,9 @@ class Rule_Scorer {
 		$requires_plugins = isset( $ctx['requires_plugins'] ) ? array_values( (array) $ctx['requires_plugins'] ) : array();
 		if ( $requires_plugins ) {
 			$add( 'requires_plugins', $w['requires_plugins'], array( implode( ', ', $requires_plugins ) ) );
+		}
+		if ( ! empty( $ctx['upgrade_breaking'] ) ) {
+			$add( 'upgrade_breaking', $w['upgrade_breaking'] );
 		}
 
 		// Category.
@@ -397,8 +403,8 @@ class Rule_Scorer {
 		if ( $possible > 0 ) {
 			$add( 'code_possible_usage', 0, array( $possible ), 'code' );
 		}
-		if ( 0 === $used ) {
-			// A finished analysis that found no usage is some evidence of safety.
+		if ( 0 === $used && 0 === $possible ) {
+			// A finished analysis that found no usage, verified or possible, is some evidence of safety.
 			$add( 'code_no_usage', $w['code_no_usage'], array(), 'code' );
 		}
 		return $used > 0 ? 'high' : 'medium';
@@ -609,6 +615,8 @@ class Rule_Scorer {
 			case 'requires_plugins':
 				/* translators: %s: comma-separated plugin slugs. */
 				return sprintf( __( 'Add-on of another plugin (%s); compatibility depends on both versions.', 'monomi' ), $a[0] );
+			case 'upgrade_breaking':
+				return __( 'The upgrade notice describes a breaking change, an incompatibility, a migration, or a manual or database update.', 'monomi' );
 			case 'risky_category':
 				/* translators: %s: plugin category label. */
 				return sprintf( __( 'Plugin type that often affects display or core flows (%s).', 'monomi' ), self::category_label( $a[0] ) );
