@@ -49,7 +49,7 @@ composer run test      # Unit tests (no WordPress needed)
 
 ### Local site with wp-env
 
-`.wp-env.json` runs WordPress 7.1.5 on PHP 8.3 with this plugin active and debugging on (the log is mapped to `./debug.log`).
+`.wp-env.json` runs WordPress 7.2 on PHP 8.3 with this plugin active and debugging on (the log is mapped to `./debug.log`).
 
 ```sh
 npx @wordpress/env start          # http://localhost:8888 (admin / password)
