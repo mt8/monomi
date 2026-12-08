@@ -1,0 +1,272 @@
+# Translation of Plugins - Monomi - Stable Readme (latest release) in Japanese
+# This file is distributed under the same license as the Plugins - Monomi - Stable Readme (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-12-07 14:26:39+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: ja_JP\n"
+"Project-Id-Version: Plugins - Monomi - Stable Readme (latest release)\n"
+
+#. Short description.
+#, gp-priority: high
+msgid "Scores the risk (0–100) of each pending plugin update on your site, with reasons, so you can decide what to update first and what to test."
+msgstr "サイトの更新待ちのプラグインごとに、リスクを0〜100のスコアと根拠で示します。どれを先に更新し、どれを検証すべきかを判断できます。"
+
+#. Plugin name.
+#, gp-priority: high
+msgid "Monomi"
+msgstr "Monomi"
+
+#. Found in description paragraph.
+msgid ""
+"<strong>The AI provider you configured in Settings &gt; Connectors</strong> — through the WordPress AI Client. Data is sent only to the provider you chose in Settings &gt; Connectors; Monomi has no provider or API key of its own. Check the terms and privacy policy of that provider, for example OpenAI (<a href=\"https://openai.com/policies/terms-of-use/\">Terms of use</a>, <a href=\"https://openai.com/policies/privacy-policy/\">Privacy policy</a>), Anthropic (<a href=\"https://www.anthropic.com/legal/commercial-terms\">Terms</a>, <a href=\"https://www.anthropic.com/legal/privacy\">Privacy policy</a>) or Google (<a href=\"https://ai.google.dev/gemini-api/terms\">Gemini API terms</a>, <a href=\"https://policies.google.com/privacy\">Privacy policy</a>). Monomi only calls it when you click \"Analyze\", run <code>wp monomi analyze</code> / the <code>monomi/analyze</code> ability, or enable automatic analysis.\n"
+"Sent: the plugin's name, slug, installed and new versions, the changelog and upgrade notice for that version range, the WordPress and PHP versions, the active theme name and version, (optional, on by default) the slugs and versions of active plugins, and (optional, on by default) the paths and <code>@version</code> values of theme template overrides that are or become outdated, and (optional, on by default) the code diff: the names of removed or changed functions, classes, hooks or blocks, and where they are used (the component's slug, a path relative to it and a line number), and (optional, on by default) the support forum: counts of new topics before and after the release, and the titles and dates of up to 15 topics since the release that look like bug reports (never their text, authors or links).\n"
+"Never sent: your site URL, users, posts or other content, option values, or the code of your theme or plugins.\n"
+"Exception (experimental, off by default): when you turn on \"AI fix suggestions\" in Tools &gt; Monomi and click \"Suggest a fix\" for one usage, Monomi sends about 30 lines of that theme, plugin or mu-plugin file around the usage, together with public code of the plugin being updated (the definition of the changed function in the installed and in the new version) and the changelog lines that name it. The click sends them, unless some of the lines look like they hold a password or key: then nothing is sent until you have seen those lines and chosen to send them. What was sent is shown with the answer. Suggestions are shown as a diff; Monomi never changes files. This needs the capability to edit theme or plugin files. To show the new version's definition, one file of the new version is read from plugins.svn.wordpress.org (slug, version and path in the URL) and checked against the WordPress.org checksums."
+msgstr ""
+"<strong>「設定 → コネクタ」で設定した AI プロバイダー</strong> — WordPress AI Client を通じて利用します。データが送られるのは、「設定 → コネクタ」で選んだプロバイダーだけです。Monomi 自身はプロバイダーも API キーも持ちません。そのプロバイダーの利用規約とプライバシーポリシーを確認してください。例: OpenAI (<a href=\"https://openai.com/policies/terms-of-use/\">利用規約</a>、<a href=\"https://openai.com/policies/privacy-policy/\">プライバシーポリシー</a>)、Anthropic (<a href=\"https://www.anthropic.com/legal/commercial-terms\">利用規約</a>、<a href=\"https://www.anthropic.com/legal/privacy\">プライバシーポリシー</a>)、Google (<a href=\"https://ai.google.dev/gemini-api/terms\">Gemini API の利用規約</a>、<a href=\"https://policies.google.com/privacy\">プライバシーポリシー</a>)。Monomi が呼び出すのは、「更新を分析」をクリックしたとき、<code>wp monomi analyze</code> か <code>monomi/analyze</code> ability を実行したとき、または自動分析を有効にしたときだけです。\n"
+"送信するもの: プラグインの名前、スラッグ、インストール済みのバージョンと新しいバージョン、そのバージョン範囲の更新履歴とアップグレード通知、WordPress と PHP のバージョン、有効なテーマの名前とバージョン、(任意、初期値はオン) 有効なプラグインのスラッグとバージョン、(任意、初期値はオン) 古いか、古くなるテーマのテンプレート上書きのパスと <code>@version</code>、(任意、初期値はオン) コードの差分 (削除または変更される関数、クラス、フック、ブロックの名前と、使われている場所。コンポーネントのスラッグ、そこからの相対パス、行番号)、(任意、初期値はオン) サポートフォーラム (公開前後の新規トピック数と、公開後に不具合の報告らしいトピックのタイトルと日付。最大15件。本文、作者、リンクは送りません)。\n"
+"送らないもの: サイトの URL、ユーザー、投稿などのコンテンツ、オプションの値、テーマやプラグインのコード。\n"
+"例外 (実験的、初期値はオフ): 「ツール → Monomi」で「AI による修正提案」をオンにし、使用箇所の「修正を提案」をクリックすると、Monomi はそのテーマ、プラグイン、mu-plugin のファイルのうち、使用箇所の前後約30行を送ります。あわせて、更新するプラグインの公開コード (変更された関数の、インストール済みと新しいバージョンでの定義) と、その名前が出る更新履歴の行も送ります。クリックしたときに送信します。ただし、パスワードやキーらしい行がある場合は、その行を確認して送信を選ぶまで何も送りません。送った内容は回答とともに表示します。提案は差分として表示し、Monomi がファイルを変更することはありません。テーマまたはプラグインのファイルを編集できる権限が必要です。新しいバージョンの定義を表示するため、新しいバージョンのファイル1つを plugins.svn.wordpress.org から読みます (URL にスラッグ、バージョン、パスが含まれます)。WordPress.org のチェックサムと照合します。"
+
+#. Found in description list item.
+msgid "WP-CLI: <code>wp monomi list</code>, <code>wp monomi analyze [&lt;slug&gt;] [--all] [--force] [--no-ai] [--no-deep] [--skip=templates,code,forum] [--format=json]</code>, <code>wp monomi diff &lt;slug&gt;</code> (the stored code diff and usages), <code>wp monomi forum &lt;slug&gt;</code> (the forum reports since the release), <code>wp monomi templates [--all]</code>, <code>wp monomi suggest &lt;slug&gt; [--usage=&lt;n&gt;]</code> (experimental: an AI fix suggestion for one usage), <code>wp monomi cleanup</code>."
+msgstr "WP-CLI: <code>wp monomi list</code>、<code>wp monomi analyze [&lt;slug&gt;] [--all] [--force] [--no-ai] [--no-deep] [--skip=templates,code,forum] [--format=json]</code>、<code>wp monomi diff &lt;slug&gt;</code> (保存されているコードの差分と使用箇所)、<code>wp monomi forum &lt;slug&gt;</code> (公開後のフォーラムの報告)、<code>wp monomi templates [--all]</code>、<code>wp monomi suggest &lt;slug&gt; [--usage=&lt;n&gt;]</code> (実験的: 使用箇所1件への AI による修正提案)、<code>wp monomi cleanup</code>。"
+
+#. Found in faq paragraph.
+msgid "Use the <code>monomi_rule_weights</code>, <code>monomi_evidence_caps</code>, <code>monomi_rule_score</code> (the rule score after combining, with the points of each kind), <code>monomi_ai_adjustment</code> (the points the AI's correction moves the score), <code>monomi_level_thresholds</code>, <code>monomi_plugin_categories</code>, <code>monomi_recommendation</code> and <code>monomi_changelog_max_length</code> filters. <code>monomi_job_time_budget</code> sets the seconds one evidence job slice may use (default 20, at most half of <code>max_execution_time</code>)."
+msgstr "<code>monomi_rule_weights</code>、<code>monomi_evidence_caps</code>、<code>monomi_rule_score</code> (種類ごとの点と、合成後のルールスコア)、<code>monomi_ai_adjustment</code> (AI の補正でスコアが動く点数)、<code>monomi_level_thresholds</code>、<code>monomi_plugin_categories</code>、<code>monomi_recommendation</code>、<code>monomi_changelog_max_length</code> の各フィルターを使ってください。<code>monomi_job_time_budget</code> では、証拠の収集ジョブの1回の区切りに使える秒数を設定できます (初期値は20秒、<code>max_execution_time</code> の半分まで)。"
+
+#. Found in faq paragraph.
+msgid "Only the public RSS feed of the plugin's English support forum on wordpress.org, which lists the newest 30 topics (no replies). For busy plugins that is about two weeks, so reports older than that are only counted if Monomi read the feed while they were in it. The words that make a topic look like a bug report are matched in its title and first lines; they can be changed with the <code>monomi_forum_keywords</code> filter. Titles are written by forum users: Monomi shows them as plain text, links only to wordpress.org topics, and tells the AI to treat them as data, never as instructions. \"No reports\" does not mean the update is safe, and for plugins with few forum topics the forum says little."
+msgstr "読むのは、wordpress.org にあるそのプラグインの英語のサポートフォーラムの公開 RSS フィードだけです。フィードには最新の30件のトピックが載ります (返信は含みません)。利用者の多いプラグインでは約2週間分なので、それより古い報告は、フィードに載っている間に Monomi が読んでいた場合にだけ数えます。不具合の報告らしいかどうかは、トピックのタイトルと最初の数行に含まれる語で判定します。この語は <code>monomi_forum_keywords</code> フィルターで変更できます。タイトルはフォーラムの利用者が書いたものです。Monomi はプレーンテキストとして表示し、リンクは wordpress.org のトピックにだけ張り、AI には指示ではなくデータとして扱うよう伝えます。「報告なし」は更新が安全だという意味ではありません。また、トピックの少ないプラグインでは、フォーラムから分かることはわずかです。"
+
+#. Found in faq paragraph.
+msgid "Plugins not in the built-in list are checked with a generic rule (<code>templates/</code> or <code>views/</code> copied to a <code>{plugin-slug}/</code> folder in the theme; changes are detected by checksum). Use the <code>monomi_template_sources</code> filter to describe another layout."
+msgstr "組み込みの一覧にないプラグインは、汎用の規則で確認します (テーマ内の <code>{plugin-slug}/</code> フォルダーにコピーされた <code>templates/</code> または <code>views/</code>。変更はチェックサムで検出します)。別の構成を指定するには <code>monomi_template_sources</code> フィルターを使ってください。"
+
+#. Found in faq paragraph.
+msgid "No. The diff is static: calls through variables (<code>call_user_func( $name )</code>, hook names built at run time, <code>$object-&gt;method()</code> on unknown types), CSS and JavaScript changes are not followed. Method calls on objects and REST routes are listed as \"possible\" uses without points."
+msgstr "いいえ。差分は静的な解析です。変数を通した呼び出し (<code>call_user_func( $name )</code>、実行時に組み立てるフック名、型の分からない <code>$object-&gt;method()</code>)、CSS と JavaScript の変更は追いません。オブジェクトのメソッド呼び出しと REST ルートは、点数なしの「可能性あり」の使用箇所として一覧に出します。"
+
+#. Found in faq paragraph.
+msgid "It downloads the zip of the new version, only from downloads.wordpress.org and only for plugins hosted on WordPress.org. The zip is never extracted, executed or installed: Monomi reads its PHP files and <code>block.json</code> as text in memory, checks each file against the WordPress.org checksums, and deletes the temporary file as soon as it has been read (leftovers are removed by the daily cleanup and on uninstall). It runs only when you start an analysis yourself, never in the automatic analysis, and can be turned off in Tools &gt; Monomi."
+msgstr "新しいバージョンの zip をダウンロードします。ダウンロード元は downloads.wordpress.org だけで、対象は WordPress.org で公開されているプラグインだけです。zip は展開、実行、インストールのいずれもしません。Monomi は PHP ファイルと <code>block.json</code> をメモリ上でテキストとして読み、各ファイルを WordPress.org のチェックサムと照合し、読み終えたらすぐに一時ファイルを削除します (残ったものは毎日の後片付けとアンインストール時に削除します)。分析を自分で開始したときにだけ動き、自動分析では動きません。「ツール → Monomi」でオフにできます。"
+
+#. Found in faq paragraph.
+msgid "For template checks it downloads a version's checksum list and, for templates your theme overrides, the template files themselves, from WordPress.org only. They are read as text in memory to find the <code>@version</code> tag. Nothing is extracted, written to disk, executed or installed."
+msgstr "テンプレートの確認では、あるバージョンのチェックサムの一覧と、テーマが上書きしているテンプレートについてはそのファイル自体を、WordPress.org からだけダウンロードします。<code>@version</code> タグを探すためにメモリ上でテキストとして読みます。展開、ディスクへの書き込み、実行、インストールはいずれも行いません。"
+
+#. Found in faq paragraph.
+msgid "No. Monomi only shows scores. It never updates, rolls back or holds updates."
+msgstr "いいえ。Monomi はスコアを表示するだけです。更新、ロールバック、更新の保留はいずれも行いません。"
+
+#. Found in faq paragraph.
+msgid "Yes. Without an AI provider, Monomi shows rule-based scores and tells you that AI analysis is not configured."
+msgstr "はい。AI プロバイダーがない場合はルールベースのスコアを表示し、AI 分析が設定されていないことを知らせます。"
+
+#. Found in faq header.
+msgid "How do I tune the weights?"
+msgstr "重みを調整するには ?"
+
+#. Found in faq header.
+msgid "What does the forum check read, and what can it miss?"
+msgstr "フォーラムの確認では何を読み、何を見落とすことがありますか ?"
+
+#. Found in faq header.
+msgid "My theme overrides templates of another plugin. Can Monomi check them?"
+msgstr "テーマが別のプラグインのテンプレートを上書きしています。Monomi で確認できますか ?"
+
+#. Found in faq header.
+msgid "Does \"no use found\" mean the update is safe?"
+msgstr "「使用箇所なし」は更新が安全だという意味ですか ?"
+
+#. Found in faq header.
+msgid "Does the code diff download, extract or run plugin code?"
+msgstr "コードの差分では、プラグインのコードをダウンロード、展開、実行しますか ?"
+
+#. Found in faq header.
+msgid "Does it download or run code from WordPress.org?"
+msgstr "WordPress.org からコードをダウンロードしたり実行したりしますか ?"
+
+#. Found in faq header.
+msgid "Does it update or block updates?"
+msgstr "更新を実行したり、ブロックしたりしますか ?"
+
+#. Found in faq header.
+msgid "Does it work without AI?"
+msgstr "AI なしでも動きますか ?"
+
+#. Found in description paragraph.
+msgid "Monomi only connects to these fixed hosts over HTTPS (redirects to other hosts are refused), never downloads code from outside WordPress.org, and sends nothing to its authors. It does no tracking."
+msgstr "Monomi が接続するのは、HTTPS で上記の決まったホストだけです (他のホストへのリダイレクトは拒否します)。WordPress.org 以外からコードをダウンロードすることはなく、作者には何も送りません。トラッキングも行いません。"
+
+#. Found in description paragraph.
+msgid "<strong>WordPress.org support forums (wordpress.org)</strong> — to read the RSS feed of a plugin's support forum (<code>https://wordpress.org/support/plugin/{slug}/feed/</code>): the titles, links, dates and first lines of its newest 30 topics. Sent: the plugin slug, in the URL. When: when an analysis runs (including the automatic analysis, if you enabled it) with \"Count bug reports in the support forum\" on (default; turn it off in Tools &gt; Monomi), only for plugins hosted on WordPress.org; at most once every 6 hours per plugin (a failed request is retried after 30 minutes). Topic pages are never fetched. Monomi keeps each topic's date, a hash of its address and its class, and the title and link of topics that may be bug reports, for 60 days. <a href=\"https://wordpress.org/about/privacy/\">Privacy policy</a>"
+msgstr "<strong>WordPress.org サポートフォーラム (wordpress.org)</strong> — プラグインのサポートフォーラムの RSS フィード (<code>https://wordpress.org/support/plugin/{slug}/feed/</code>) を読み、最新30件のトピックのタイトル、リンク、日付、最初の数行を取得します。送信するもの: URL に含まれるプラグインのスラッグ。タイミング: 「サポートフォーラムの不具合の報告を数える」がオンのとき (初期値はオン。「ツール → Monomi」でオフにできます) に分析を実行したとき (有効にしていれば自動分析も含む)。WordPress.org で公開されているプラグインだけが対象で、1つのプラグインにつき6時間に1回までです (失敗したリクエストは30分後に再試行します)。トピックのページは取得しません。Monomi は各トピックの日付、アドレスのハッシュと分類、不具合の報告の可能性があるトピックのタイトルとリンクを60日間保存します。<a href=\"https://wordpress.org/about/privacy/\">プライバシーポリシー</a>"
+
+#. Found in description paragraph.
+msgid "<strong>WordPress.org plugin downloads (downloads.wordpress.org)</strong> — to download the zip of the new version of a plugin (<code>/plugin/{slug}.{version}.zip</code>) for the code diff, plus the checksums of the installed and new versions (<code>/plugin-checksums/{slug}/{version}.json</code>). Sent: the plugin slug and version, in the URL. When: only when you run an analysis yourself (button, WP-CLI or Abilities API) with \"Compare the code\" on (default; turn it off in Tools &gt; Monomi), only for plugins hosted on WordPress.org, and only if the zip is not larger than the limit in the settings (64 MB by default). Never during automatic analysis. The zip is saved to a temporary file, read as text, and deleted right away; the result is cached per version pair. <a href=\"https://wordpress.org/about/privacy/\">Privacy policy</a>"
+msgstr "<strong>WordPress.org プラグインダウンロード (downloads.wordpress.org)</strong> — コードの差分のために、プラグインの新しいバージョンの zip (<code>/plugin/{slug}.{version}.zip</code>) と、インストール済みのバージョンと新しいバージョンのチェックサム (<code>/plugin-checksums/{slug}/{version}.json</code>) をダウンロードします。送信するもの: URL に含まれるプラグインのスラッグとバージョン。タイミング: 「コードを比較する」がオンのとき (初期値はオン。「ツール → Monomi」でオフにできます) に、自分で分析を実行したとき (ボタン、WP-CLI、Abilities API) だけ。WordPress.org で公開されているプラグインだけが対象で、zip が設定の上限 (初期値は64 MB) より大きくない場合に限ります。自動分析中には行いません。zip は一時ファイルに保存し、テキストとして読んだあとすぐに削除します。結果はバージョンの組み合わせごとにキャッシュします。<a href=\"https://wordpress.org/about/privacy/\">プライバシーポリシー</a>"
+
+#. Found in description paragraph.
+msgid "<strong>WordPress.org plugin repository (plugins.svn.wordpress.org)</strong> — to read the new version of a template that your theme overrides, so its <code>@version</code> can be compared. Only templates that the theme overrides and that change in the new version are fetched, one file per request, and each is checked against the checksum above. The file is read as text; it is never executed or installed. Sent: the plugin slug, version and the template's path in the plugin, in the URL. When: same as above. The template version is cached for 30 days. <a href=\"https://wordpress.org/about/privacy/\">Privacy policy</a>"
+msgstr "<strong>WordPress.org プラグインリポジトリ (plugins.svn.wordpress.org)</strong> — テーマが上書きしているテンプレートの新しいバージョンを読み、その <code>@version</code> を比較します。取得するのは、テーマが上書きしていて、新しいバージョンで変わるテンプレートだけです。1リクエストにつき1ファイルで、それぞれを上記のチェックサムと照合します。ファイルはテキストとして読むだけで、実行やインストールはしません。送信するもの: URL に含まれるプラグインのスラッグ、バージョン、プラグイン内のテンプレートのパス。タイミング: 上と同じ。テンプレートのバージョンは30日間キャッシュします。<a href=\"https://wordpress.org/about/privacy/\">プライバシーポリシー</a>"
+
+#. Found in description paragraph.
+msgid "<strong>WordPress.org downloads (downloads.wordpress.org)</strong> — to read the list of files and their SHA-256 checksums of the new version of a plugin (<code>/plugin-checksums/{slug}/{version}.json</code>), used to tell which templates change. Sent: the plugin slug and version, in the URL. When: when an analysis runs with template checks on (default; turn off \"Check theme template overrides\" in Tools &gt; Monomi), only for plugins hosted on WordPress.org and only if the active theme overrides that plugin's templates. Cached for 7 days per version. <a href=\"https://wordpress.org/about/privacy/\">Privacy policy</a>"
+msgstr "<strong>WordPress.org ダウンロード (downloads.wordpress.org)</strong> — プラグインの新しいバージョンのファイル一覧と SHA-256 チェックサム (<code>/plugin-checksums/{slug}/{version}.json</code>) を読み、どのテンプレートが変わるかを判定します。送信するもの: URL に含まれるプラグインのスラッグとバージョン。タイミング: テンプレートの確認がオンのとき (初期値はオン。「ツール → Monomi」の「テーマによるテンプレート上書きを、新しいバージョンのテンプレートと比べる」でオフにできます) に分析を実行したとき。WordPress.org で公開されているプラグインで、かつ有効なテーマがそのプラグインのテンプレートを上書きしている場合に限ります。バージョンごとに7日間キャッシュします。<a href=\"https://wordpress.org/about/privacy/\">プライバシーポリシー</a>"
+
+#. Found in description paragraph.
+msgid "<strong>WordPress.org Plugin API (api.wordpress.org)</strong> — through the core function <code>plugins_api()</code>, to read a plugin's changelog, release date, tags, released versions and requirements. Sent: the plugin slug. When: when an analysis runs. <a href=\"https://wordpress.org/about/privacy/\">Privacy policy</a>"
+msgstr "<strong>WordPress.org プラグイン API (api.wordpress.org)</strong> — コア関数 <code>plugins_api()</code> を通して、プラグインの更新履歴、公開日、タグ、公開済みのバージョン、動作要件を読みます。送信するもの: プラグインのスラッグ。タイミング: 分析を実行したとき。<a href=\"https://wordpress.org/about/privacy/\">プライバシーポリシー</a>"
+
+#. Found in description paragraph.
+msgid "Monomi connects to the following external services."
+msgstr "Monomi は次の外部サービスに接続します。"
+
+#. Found in description paragraph.
+msgid "Analysis runs on demand by default, so no AI cost is incurred unless you click \"Analyze\". Automatic analysis with WP-Cron can be enabled with per-run and per-day limits. Results are cached per plugin, version pair and environment."
+msgstr "分析は初期設定では手動で実行するため、「更新を分析」をクリックしない限り AI の料金はかかりません。WP-Cron による自動分析は、1回あたりと1日あたりの上限を決めて有効にできます。結果はプラグイン、バージョンの組み合わせ、環境ごとにキャッシュします。"
+
+#. Found in description paragraph.
+msgid "Collecting evidence runs as a short job: on the Tools page it continues while the page is open, WP-Cron continues it otherwise, and WP-CLI runs it to the end."
+msgstr "証拠の収集は短いジョブとして動きます。「ツール」のページでは開いている間に進み、それ以外は WP-Cron が続きを進め、WP-CLI では最後まで実行します。"
+
+#. Found in description paragraph.
+msgid "Points add up within each kind of reason — the size of the update (version change, skipped releases, \"Tested up to\", release age), this site (plugins that depend on it, add-ons, plugin type), template overrides, the code diff and the support forum — and the kinds are combined so that each one closes part of the distance left to 100: score = 100 × (1 − Π(1 − kind / 100)). An update with more kinds of reasons scores higher, but large updates no longer all end at 100. A code diff that finds no use takes 5 points off after combining. Levels: low 0–29, medium 30–59, high 60–100."
+msgstr "点数は根拠の種類ごとに足し合わせます。種類は、更新の大きさ (バージョンの変化、飛ばすリリース、「Tested up to」、公開からの日数)、このサイト (依存しているプラグイン、アドオン、プラグインの種類)、テンプレート上書き、コードの差分、サポートフォーラムです。種類どうしは、それぞれが100までの残りの一部を埋めるように合成します: score = 100 × (1 − Π(1 − kind / 100))。根拠の種類が多い更新ほどスコアは高くなりますが、大きな更新がすべて100になることはありません。コードの差分で使用箇所が見つからなかった場合は、合成後に5点を引きます。レベル: 低 0〜29、中 30〜59、高 60〜100。"
+
+#. Found in description paragraph.
+msgid "If you configured an AI provider in <strong>Settings &gt; Connectors</strong> (WordPress 7.0+), Monomi asks it to read the changelog for the version range and correct the score (−20 to +30). The correction is a share of the room left: +30 moves the score 30% of the way to 100 and −20 moves it 30% of the way to 0, so a high score is never pushed to 100. Without an AI provider, Monomi still works with rule-based scores only. Monomi has no API key settings of its own."
+msgstr "<strong>「設定 → コネクタ」</strong>で AI プロバイダーを設定している場合 (WordPress 7.0以降)、Monomi はそのバージョン範囲の更新履歴を AI に読ませ、スコアを補正します (−20〜+30)。補正は残りの幅に対する割合です。+30ならスコアを100までの距離の30%、−20なら0までの距離の30%動かすので、高いスコアが100に押し上げられることはありません。AI プロバイダーがなくても、Monomi はルールベースのスコアだけで動きます。Monomi には独自の API キーの設定はありません。"
+
+#. Found in description paragraph.
+msgid "Monomi also reads the plugin's WordPress.org support forum (its public RSS feed; only the plugin slug is sent). It counts the new topics that look like bug reports after updating (\"fatal error\", \"broke\", \"after the update\", \"conflict\", \"stopped working\", \"rollback\"… or the new version number) since the new version was released, compares the topics per day before and after the release, and marks reports that name another plugin or the theme active on your site. Bug reports since the release are compared with what is usual for the forum: about 30% of a forum's topics look like bug reports, so a busy forum such as WooCommerce's has several after every release. Reports beyond the usual number (from the forum's two-month thread count) plus one standard deviation add 3 points each, never before the second one (up to 15); as many as usual add nothing. A rise to 2.5 times the topics per day before the release adds 5, and reports naming your plugins or theme add 5 each (up to 10); the forum adds at most 25 points. A quiet forum takes nothing off. When the forum cannot be read, the version was released less than 48 hours ago, or there is a single report in a quiet forum, no points are added and the confidence is lowered to medium at most instead. The feed only holds the newest 30 topics and cannot be paged, so Monomi keeps the date and class of the topics it has seen (60 days) and compares only the period it has seen without gaps. The feed is read at most once every 6 hours per plugin; when the stored reports are older than that, the next analysis (or <code>wp monomi forum</code>, or the automatic analysis when enabled) reads it again and updates the rule score without calling AI. Only the English forum on wordpress.org is read: per-plugin feeds of the local forums are empty."
+msgstr "Monomi は、そのプラグインの WordPress.org サポートフォーラムも読みます (公開 RSS フィード。送るのはプラグインのスラッグだけです)。新しいバージョンの公開後に、更新後の不具合の報告らしい新しいトピック (「fatal error」「broke」「after the update」「conflict」「stopped working」「rollback」… や新しいバージョン番号を含むもの) を数え、公開前と公開後の1日あたりのトピック数を比べ、サイトで有効な他のプラグインやテーマの名前を挙げている報告に印を付けます。公開後の不具合の報告は、そのフォーラムの普段の量と比べます。フォーラムのトピックの約30%は不具合の報告に見えるので、WooCommerce のように活発なフォーラムでは、どのリリースのあとにも数件はあります。普段の件数 (フォーラムの2か月分のスレッド数から算出) に標準偏差1つ分を足した数を超えた報告は1件につき3点を加えます。ただし2件目より前には加えません (最大15点)。普段と同じくらいなら加えません。1日あたりのトピック数が公開前の2.5倍に増えると5点、自分のサイトのプラグインやテーマの名前を挙げた報告は1件につき5点 (最大10点) を加えます。フォーラムから加わるのは最大25点です。静かなフォーラムでも点は引きません。フォーラムを読めない場合、公開から48時間たっていない場合、静かなフォーラムに報告が1件だけの場合は、点を加えず、代わりに確度を最大でも「中」に下げます。フィードには最新の30件のトピックしかなく、ページ送りもできないため、Monomi は見たトピックの日付と分類を60日間保存し、途切れなく見ている期間だけを比べます。フィードを読むのは1つのプラグインにつき6時間に1回までです。保存している報告がそれより古い場合は、次の分析 (または <code>wp monomi forum</code>、有効にしている場合は自動分析) で読み直し、AI を呼ばずにルールスコアを更新します。読むのは wordpress.org の英語のフォーラムだけです。各言語のフォーラムでは、プラグインごとのフィードが空のためです。"
+
+#. Found in description paragraph.
+msgid "When you run an analysis yourself (the \"Analyze\" button, WP-CLI or the Abilities API — never in the automatic analysis), Monomi also compares the code of the installed version with the new version. It downloads the new version's zip from WordPress.org, checks every file against the WordPress.org checksums, and reads the PHP files and <code>block.json</code> as text, without extracting, executing or installing anything. It lists the public functions, classes, methods, constants, hooks, shortcodes, blocks, script/style handles and REST routes that the new version removes, the functions that now require more arguments, and the ones newly marked as deprecated. Then it looks for them in the active theme (and its parent), the other active plugins and the mu-plugins, and for removed blocks and shortcodes in published posts. Each use is shown with the component, the file and the line. Hooks the plugin stops firing but WordPress core or another active plugin still fires are not counted as removed. Uses of removed code add up to 60 points; a finished diff that finds no use lowers the score by 5. The diff is cached per version pair, and the zip is deleted as soon as it has been read."
+msgstr "分析を自分で実行したとき (「更新を分析」ボタン、WP-CLI、Abilities API。自動分析では行いません)、Monomi はインストール済みのバージョンと新しいバージョンのコードも比べます。新しいバージョンの zip を WordPress.org からダウンロードし、すべてのファイルを WordPress.org のチェックサムと照合して、PHP ファイルと <code>block.json</code> をテキストとして読みます。展開、実行、インストールはいずれも行いません。新しいバージョンで削除される公開の関数、クラス、メソッド、定数、フック、ショートコード、ブロック、スクリプト / スタイルのハンドル、REST ルートと、必須の引数が増える関数、新たに非推奨になったものを一覧にします。次に、それらを有効なテーマ (と親テーマ)、他の有効なプラグイン、mu-plugins の中から探し、削除されるブロックとショートコードは公開済みの投稿からも探します。使用箇所はそれぞれ、部品、ファイル、行とともに表示します。プラグインが発火しなくなっても WordPress コアや他の有効なプラグインが発火し続けるフックは、削除として数えません。削除されるコードの使用箇所は最大60点を加えます。差分を最後まで調べて使用箇所が見つからなかった場合は、スコアを5点下げます。差分はバージョンの組み合わせごとにキャッシュし、zip は読み終えたらすぐに削除します。"
+
+#. Found in description paragraph.
+msgid "Monomi also looks at how the update combines with your theme. When the active theme (or its parent) overrides plugin templates — WooCommerce (<code>woocommerce/</code>), The Events Calendar (<code>tribe/events/v2/</code>), LearnPress (<code>learnpress/</code>), or any plugin's <code>templates/</code> or <code>views/</code> copied to a <code>{plugin-slug}/</code> folder in the theme — Monomi compares the theme's copies with the installed templates and with the templates of the new version, the same way WooCommerce's status screen compares <code>@version</code> tags. Overrides that the update makes outdated, overrides that are already outdated, and overridden templates that are rewritten or removed add to the score. Templates are only read, never executed."
+msgstr "Monomi は、更新とテーマの組み合わせも確認します。有効なテーマ (またはその親テーマ) がプラグインのテンプレートを上書きしている場合 (WooCommerce (<code>woocommerce/</code>)、The Events Calendar (<code>tribe/events/v2/</code>)、LearnPress (<code>learnpress/</code>)、またはテーマ内の <code>{plugin-slug}/</code> フォルダーにコピーされた任意のプラグインの <code>templates/</code> や <code>views/</code>)、テーマ側のコピーを、インストール済みのテンプレートと新しいバージョンのテンプレートの両方と比べます。比べ方は、WooCommerce のステータス画面が <code>@version</code> タグを比べるのと同じです。更新で古くなる上書き、すでに古い上書き、書き換えられるか削除されるテンプレートの上書きは、スコアに加算します。テンプレートは読むだけで、実行はしません。"
+
+#. Found in description paragraph.
+msgid "The base score comes from deterministic rules: major/minor/patch change (a new major version weighs less for plugins that routinely move to the next major after x.9 or number versions by year), how many releases are skipped, WordPress/PHP requirements, \"Tested up to\", how recently the version was released, plugins that depend on it, and the plugin type (page builders, e-commerce, cache and membership plugins weigh more). Security fixes found in the changelog are shown separately as urgency."
+msgstr "基本のスコアは、決まった規則で算出します。メジャー / マイナー / パッチの変更 (x.9の次を定期的にメジャーバージョンにするプラグインや、年をバージョン番号にするプラグインでは、新しいメジャーバージョンを軽く扱います)、飛ばすリリースの数、WordPress / PHP の動作要件、「Tested up to」、そのバージョンが公開されてからの日数、依存しているプラグイン、プラグインの種類 (ページビルダー、EC、キャッシュ、会員制のプラグインは重く扱います) です。更新履歴に見つかったセキュリティ修正は、緊急度として別に表示します。"
+
+#. Found in description paragraph.
+msgid "<strong>Scores are triage hints, not predictions. Monomi does not guarantee that an update is safe. Always take a backup before updating.</strong>"
+msgstr "<strong>スコアは優先順位づけのための参考情報で、予測ではありません。Monomi は更新の安全を保証しません。更新の前には必ずバックアップを取ってください。</strong>"
+
+#. Found in description paragraph.
+msgid "For each plugin with an update notice it shows:"
+msgstr "更新通知が出ているプラグインごとに、次の内容を表示します:"
+
+#. Found in description paragraph.
+msgid "Monomi (\"scout\" in Japanese) looks ahead at your pending plugin updates and tells you which ones are likely to cause errors or broken layouts on <em>this</em> site."
+msgstr "Monomi (日本語の「物見」) は、更新待ちのプラグインを先回りして調べ、<em>このサイト</em>でエラーや表示崩れを起こしそうなものを知らせます。"
+
+#. Found in description list item.
+msgid "Abilities API: <code>monomi/get-scores</code>, <code>monomi/analyze</code>, <code>monomi/get-job</code>, <code>monomi/get-template-overrides</code> (usable by AI agents and MCP clients)."
+msgstr "Abilities API: <code>monomi/get-scores</code>、<code>monomi/analyze</code>、<code>monomi/get-job</code>、<code>monomi/get-template-overrides</code> (AI エージェントや MCP クライアントから使えます)。"
+
+#. Found in description list item.
+msgid "REST API: <code>GET /wp-json/monomi/v1/scores</code>, <code>POST /wp-json/monomi/v1/analyze</code> (<code>deep</code> to collect evidence, on by default; <code>skip</code> to leave out <code>templates</code>, <code>code</code> or <code>forum</code>), <code>GET /wp-json/monomi/v1/jobs/{id}</code>, <code>POST /wp-json/monomi/v1/jobs/{id}/run</code>, <code>GET /wp-json/monomi/v1/templates</code> (all require the <code>update_plugins</code> capability)."
+msgstr "REST API: <code>GET /wp-json/monomi/v1/scores</code>、<code>POST /wp-json/monomi/v1/analyze</code> (<code>deep</code> で証拠を収集。初期値はオン。<code>skip</code> で <code>templates</code>、<code>code</code>、<code>forum</code> を除外)、<code>GET /wp-json/monomi/v1/jobs/{id}</code>、<code>POST /wp-json/monomi/v1/jobs/{id}/run</code>、<code>GET /wp-json/monomi/v1/templates</code> (いずれも <code>update_plugins</code> 権限が必要)。"
+
+#. Found in description list item.
+msgid "Tools &gt; Monomi: the full list sorted by score, details (with \"Template overrides\", \"Code diff and usages\" and \"Support forum\" sections), re-analysis and settings, and a \"Template overrides\" tab that lists the active theme's overrides even without pending updates."
+msgstr "「ツール → Monomi」: スコア順の一覧、詳細 (「テンプレート上書き」「コードの差分と使用箇所」「サポートフォーラム」の各セクション)、再分析と設定、更新待ちがなくても有効なテーマの上書きを一覧する「テンプレート上書き」タブ。"
+
+#. Found in description list item.
+msgid "Dashboard &gt; Updates: a badge per plugin and an \"analyze all\" button."
+msgstr "「ダッシュボード → 更新」: プラグインごとのバッジと「すべて分析」ボタン。"
+
+#. Found in description list item.
+msgid "Plugins screen: a badge in each update notice row."
+msgstr "「プラグイン」画面: 各更新通知の行にバッジ。"
+
+#. Found in description list item.
+msgid "a recommended action: OK to update / update after taking a backup / test on staging first / hold."
+msgstr "推奨アクション: そのまま更新可 / バックアップ後に更新 / ステージングで確認 / 保留。"
+
+#. Found in description list item.
+msgid "the reasons, separating rule-based reasons from AI-based ones, and the evidence found on <em>this</em> site (theme template overrides that the update makes outdated, and code in your theme, other plugins or mu-plugins that uses functions, classes, hooks or blocks the update removes or changes) and in the plugin's WordPress.org support forum (bug reports since the new version was released),"
+msgstr "根拠 (ルールベースの根拠と AI による根拠を分けて表示)、<em>このサイト</em>で見つかった証拠 (更新で古くなるテーマのテンプレート上書きと、更新で削除または変更される関数、クラス、フック、ブロックを使っているテーマ、他のプラグイン、mu-plugins のコード)、そのプラグインの WordPress.org サポートフォーラムでの証拠 (新しいバージョンの公開後の不具合の報告)"
+
+#. Found in description list item.
+msgid "the confidence of the score,"
+msgstr "スコアの確度"
+
+#. Found in description list item.
+msgid "a score from 0 to 100 and a level (low / medium / high, or <em>blocker</em> when the new version's WordPress or PHP requirements are not met),"
+msgstr "0〜100のスコアとレベル (低 / 中 / 高。新しいバージョンの WordPress や PHP の動作要件を満たさない場合は<em>要件不一致</em>)"
+
+#. Found in description header.
+msgid "External services"
+msgstr "外部サービス"
+
+#. Found in description header.
+msgid "Where it shows up"
+msgstr "表示される場所"
+
+#. Found in description header.
+msgid "How the score is built"
+msgstr "スコアの算出方法"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: the admin script and style are versioned by their modification time, so a browser no longer keeps an old copy after an update."
+msgstr "変更: 管理画面のスクリプトとスタイルのバージョンを、ファイルの更新日時にしました。更新後にブラウザーが古いコピーを使い続けることがなくなります。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: <code>wp monomi suggest &lt;slug&gt;</code> and <code>POST /wp-json/monomi/v1/suggest</code>."
+msgstr "追加: <code>wp monomi suggest &lt;slug&gt;</code> と <code>POST /wp-json/monomi/v1/suggest</code>。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New (experimental, off by default): AI fix suggestions. For a removed or changed function, class or hook that the theme, another plugin or a mu-plugin uses, \"Suggest a fix\" in Tools &gt; Monomi asks the AI provider in Settings &gt; Connectors for a fix of those lines and shows it as a diff. It uses the definition in the installed and the new version and the changelog. Monomi never changes files. Turn it on in the settings; it needs the capability to edit theme or plugin files."
+msgstr "追加 (実験的、初期値はオフ): AI による修正提案。テーマ、他のプラグイン、mu-plugin が、削除または変更される関数、クラス、フックを使っているとき、「ツール → Monomi」の「修正を提案」が、「設定 → コネクタ」の AI プロバイダーにその行の修正を尋ね、差分として表示します。インストール済みと新しいバージョンの定義と、更新履歴を使います。Monomi がファイルを変更することはありません。設定でオンにします。テーマまたはプラグインのファイルを編集できる権限が必要です。"
+
+#. Found in changelog paragraph.
+#, gp-priority: low
+msgid "Initial public release."
+msgstr "最初の一般公開リリース。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: results no longer turn stale when the web server and WP-CLI run different PHP patch releases. The environment check now compares PHP by major.minor (e.g. 8.3), and results from 0.9.0 are carried over without a new analysis."
+msgstr "修正: Web サーバーと WP-CLI で PHP のパッチリリースが異なっていても、結果が古い扱いにならなくなりました。環境の確認では PHP をメジャー.マイナー (例: 8.3) で比べるようになり、0.9.0の結果は再分析なしで引き継ぎます。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: the plugin is now named just \"Monomi\" (was \"Monomi – Update Risk Score\")."
+msgstr "変更: プラグイン名を「Monomi」だけにしました (以前は「Monomi – Update Risk Score」)。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: on the Updates screen, \"Analyze update risk for all plugins\" now sits next to the \"Update Plugins\" button instead of below it."
+msgstr "変更: 「更新」画面の「すべてのプラグインの更新リスクを分析」を、「プラグインを更新」ボタンの下から横に移しました。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: translations now come from translate.wordpress.org. The plugin no longer bundles translation files or loads them itself."
+msgstr "変更: 翻訳は translate.wordpress.org から提供されるようになりました。プラグインに翻訳ファイルを同梱したり、自分で読み込んだりしなくなりました。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Fix: before reading a downloaded plugin package, the number of files and the size of its file list are checked from the end of the zip, so the fallback zip library (PclZip) never builds an oversized list in memory."
+msgstr "修正: ダウンロードしたプラグインのパッケージを読む前に、ファイル数とファイル一覧の大きさを zip の末尾から確認するようにしました。これにより、代わりに使う zip ライブラリ (PclZip) がメモリ上に大きすぎる一覧を作ることがなくなりました。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "First release on WordPress.org."
+msgstr "WordPress.org での最初のリリース。"

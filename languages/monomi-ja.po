@@ -1,0 +1,1516 @@
+# Translation of Plugins - Monomi - Stable (latest release) in Japanese
+# This file is distributed under the same license as the Plugins - Monomi - Stable (latest release) package.
+msgid ""
+msgstr ""
+"PO-Revision-Date: 2026-12-07 14:26:26+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: GlotPress/4.1.0\n"
+"Language: ja_JP\n"
+"Project-Id-Version: Plugins - Monomi - Stable (latest release)\n"
+
+#: assets/admin.js:336
+msgid "The suggestion failed."
+msgstr "提案に失敗しました。"
+
+#: assets/admin.js:325
+msgid "Send anyway"
+msgstr "それでも送信"
+
+#: assets/admin.js:324
+msgid "This is a guess from the names and the look of the values. If these lines hold no secret, you can send them. They are sent together with the lines around them."
+msgstr "これは名前と値の見た目からの推測です。これらの行に秘密がなければ送信できます。周囲の行と一緒に送られます。"
+
+#: assets/admin.js:294
+msgid "Close"
+msgstr "閉じる"
+
+#: assets/admin.js:287
+msgid "Asking the AI provider…"
+msgstr "AI プロバイダーに問い合わせています…"
+
+#: assets/admin.js:281
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: assets/admin.js:251
+msgid "Changelog"
+msgstr "更新履歴"
+
+#: assets/admin.js:242
+msgid "What was sent to the AI provider"
+msgstr "AI プロバイダーに送った内容"
+
+#: assets/admin.js:236
+msgid "A suggestion from AI, not a verified fix: Monomi cannot run it. Review it, apply it yourself and test on staging. Monomi does not change files."
+msgstr "AI からの提案であり、検証済みの修正ではありません。Monomi は実行できません。内容を確認し、自分で適用してステージングで試してください。Monomi はファイルを変更しません。"
+
+#: assets/admin.js:233
+msgid "The syntax of the result could not be checked."
+msgstr "結果の構文を確認できませんでした。"
+
+#: assets/admin.js:230
+msgid "Warning: the suggestion adds code that runs commands or code, reaches the network, writes files or changes users or options. A fix for a removed function should not need that. Do not apply it unless you understand why."
+msgstr "警告: この提案は、コマンドやコードを実行する、ネットワークに接続する、ファイルを書き込む、ユーザーやオプションを変更するコードを追加しています。削除された関数の修正に、それが必要になることはありません。理由が分かる場合を除き、適用しないでください。"
+
+#: assets/admin.js:227
+msgid "The suggestion still uses the removed or changed name: check that it is behind an existence check."
+msgstr "提案は、削除または変更された名前をまだ使っています。存在チェックの後ろにあるか確認してください。"
+
+#: assets/admin.js:225
+msgid "Confidence: %s."
+msgstr "確度: %s。"
+
+#: assets/admin.js:216
+msgid "Avoids the error, but the feature stops working. No replacement was found."
+msgstr "エラーは避けられますが、機能は動かなくなります。代わりになるものは見つかりませんでした。"
+
+#: assets/admin.js:216
+msgid "Existence check only"
+msgstr "存在チェックのみ"
+
+#: assets/admin.js:215
+msgid "This code no longer has an effect after the update."
+msgstr "このコードは更新後、効果がなくなります。"
+
+#: assets/admin.js:215
+msgid "Removes the code"
+msgstr "コードを削除"
+
+#: assets/admin.js:214
+msgid "Uses what replaces it in the new version."
+msgstr "新しいバージョンでの代わりを使います。"
+
+#: assets/admin.js:214
+msgid "Replacement"
+msgstr "置き換え"
+
+#: assets/admin.js:207
+msgid "The AI provider did not suggest a change."
+msgstr "AI プロバイダーは変更を提案しませんでした。"
+
+#: assets/admin.js:207
+msgid "The AI provider suggested a change that would break the file, so it is not shown."
+msgstr "AI プロバイダーが提案した変更はファイルを壊すため、表示しません。"
+
+#: assets/admin.js:198
+msgid "Added line"
+msgstr "追加された行"
+
+#: assets/admin.js:197
+msgid "Removed line"
+msgstr "削除された行"
+
+#: assets/admin.js:160
+msgid "Added:"
+msgstr "追加:"
+
+#: assets/admin.js:160
+msgid "Removed:"
+msgstr "削除:"
+
+#: includes/class-rest-controller.php:298
+msgid "Nothing was sent: some of the lines around this usage look like they contain a password or key."
+msgstr "何も送っていません。この使用箇所の周囲の行に、パスワードやキーらしいものがあります。"
+
+#: includes/class-rest-controller.php:292
+msgid "The file has changed since you were shown these lines. Check them again."
+msgstr "これらの行を表示したあと、ファイルが変わっています。もう一度確認してください。"
+
+#: includes/class-rest-controller.php:262
+msgid "Sorry, you are not allowed to see the code of this file."
+msgstr "このファイルのコードを表示する権限がありません。"
+
+#: includes/class-rest-controller.php:252
+msgid "AI fix suggestions are turned off in the settings."
+msgstr "AI による修正提案は設定でオフになっています。"
+
+#: includes/class-fix-suggester.php:792
+msgid "The file could not be read."
+msgstr "ファイルを読めませんでした。"
+
+#: includes/class-fix-suggester.php:775
+msgid "No fix can be suggested for this usage."
+msgstr "この使用箇所には修正を提案できません。"
+
+#: includes/class-fix-suggester.php:771 includes/class-fix-suggester.php:788
+#: includes/class-rest-controller.php:256
+msgid "This usage was not found. Analyze the plugin again."
+msgstr "この使用箇所は見つかりませんでした。プラグインを再分析してください。"
+
+#: includes/class-fix-suggester.php:459
+msgid "The AI provider suggested a change that is too large."
+msgstr "AI プロバイダーが提案した変更が大きすぎます。"
+
+#: includes/class-fix-suggester.php:454
+msgid "The AI provider suggested a change outside the lines it was given."
+msgstr "AI プロバイダーが、渡した行の外への変更を提案しました。"
+
+#: includes/class-fix-suggester.php:429
+msgid "The AI provider returned an answer Monomi could not read."
+msgstr "AI プロバイダーの回答を Monomi が読めませんでした。"
+
+#: includes/class-fix-suggester.php:178
+msgid "The lines around this usage are too long to send (minified or generated code)."
+msgstr "この使用箇所の周囲の行が長すぎて送れません (圧縮されたコード、または生成されたコード)。"
+
+#: includes/class-fix-suggester.php:173
+msgid "The file has changed since the analysis. Analyze the plugin again."
+msgstr "分析のあと、ファイルが変わっています。プラグインを再分析してください。"
+
+#: includes/admin/class-admin-page.php:1313
+msgid "AI fix suggestions show code of this site, so they need the capability to edit theme or plugin files. Your account does not have it (sites that set DISALLOW_FILE_EDIT remove it from everyone); WP-CLI can still be used: wp monomi suggest"
+msgstr "AI による修正提案はこのサイトのコードを表示するため、テーマまたはプラグインのファイルを編集できる権限が必要です。このアカウントにはその権限がありません (DISALLOW_FILE_EDIT を設定したサイトでは、全員から外れます)。WP-CLI は引き続き使えます: wp monomi suggest"
+
+#: includes/admin/class-admin-page.php:1281 assets/admin.js:275
+msgid "Suggest a fix"
+msgstr "修正を提案"
+
+#: includes/admin/class-admin-page.php:1254
+msgid "AI fix"
+msgstr "AI による修正"
+
+#: includes/admin/class-admin-page.php:500
+msgid "Off by default, because it sends code of your theme, plugins or mu-plugins to the AI provider: about 30 lines around one usage, and the definition of the changed function in the plugin being updated. Nothing is sent until you click \"Suggest a fix\" for a usage; that click sends the lines, and they are shown with the answer. Turn this on only if the code of this site holds no passwords or keys. Suggestions are only shown; Monomi never changes files. Requires the capability to edit theme or plugin files."
+msgstr "初期値はオフです。テーマ、プラグイン、mu-plugins のコードを AI プロバイダーに送るためです。送るのは、使用箇所の前後約30行と、更新するプラグインでの変更された関数の定義です。使用箇所の「修正を提案」をクリックするまで何も送りません。クリックするとその行が送られ、回答とともに表示されます。このサイトのコードにパスワードやキーが含まれない場合にだけオンにしてください。提案は表示するだけで、Monomi がファイルを変更することはありません。テーマまたはプラグインのファイルを編集できる権限が必要です。"
+
+#: includes/admin/class-admin-page.php:498
+msgid "Allow asking the AI provider how to fix code of this site that uses something an update removes or changes."
+msgstr "更新で消えるか変わるものを、このサイトのコードが使っているとき、直し方を AI プロバイダーに尋ねられるようにします。"
+
+#: includes/admin/class-admin-page.php:494
+msgid "AI fix suggestions (experimental)"
+msgstr "AI による修正提案 (実験的)"
+
+#: includes/admin/class-admin-page.php:489
+msgid "Always sent: plugin name, slug, versions, changelog, WordPress and PHP versions, active theme name. Never sent: site URL, users, content, option values, theme or plugin code (except with the fix suggestions below)."
+msgstr "常に送るもの: プラグイン名、スラッグ、バージョン、更新履歴、WordPress と PHP のバージョン、有効なテーマ名。送らないもの: サイトの URL、ユーザー、コンテンツ、オプションの値、テーマやプラグインのコード (下の修正提案を除く)。"
+
+#: assets/admin.js:417
+msgid "Analyze update risk for all plugins"
+msgstr "すべてのプラグインの更新リスクを分析"
+
+#: assets/admin.js:93
+msgid "Analysis failed"
+msgstr "分析に失敗しました"
+
+#: assets/admin.js:86
+msgid "Analyzing…"
+msgstr "分析中…"
+
+#: assets/admin.js:71
+msgid "Analyzing %1$d of %2$d…"
+msgstr "%2$d件中%1$d件目を分析中…"
+
+#: assets/admin.js:66
+msgid "Done. Reloading…"
+msgstr "完了。再読み込みします…"
+
+#: assets/admin.js:66
+msgid "Done with %d error(s). Reloading…"
+msgstr "完了 (エラー%d件)。再読み込みします…"
+
+#: includes/evidence/class-remote-fetcher.php:348
+msgid "The plugin package is larger than the limit."
+msgstr "プラグインのパッケージが上限より大きいです。"
+
+#: includes/evidence/class-remote-fetcher.php:278
+msgid "The downloaded file did not match its checksum."
+msgstr "ダウンロードしたファイルがチェックサムと一致しませんでした。"
+
+#: includes/evidence/class-remote-fetcher.php:270
+msgid "Invalid file path."
+msgstr "ファイルのパスが正しくありません。"
+
+#: includes/evidence/class-remote-fetcher.php:228
+#: includes/evidence/class-remote-fetcher.php:242
+msgid "The checksums could not be read."
+msgstr "チェックサムを読めませんでした。"
+
+#: includes/evidence/class-remote-fetcher.php:184
+#: includes/evidence/class-remote-fetcher.php:357
+msgid "Too many redirects."
+msgstr "リダイレクトが多すぎます。"
+
+#: includes/evidence/class-remote-fetcher.php:180
+msgid "The response was too large."
+msgstr "応答が大きすぎます。"
+
+#. translators: %d: HTTP status code.
+#: includes/evidence/class-remote-fetcher.php:174
+#: includes/evidence/class-remote-fetcher.php:340
+msgid "The server returned HTTP %d."
+msgstr "サーバーが HTTP %d を返しました。"
+
+#: includes/evidence/class-remote-fetcher.php:144
+#: includes/evidence/class-remote-fetcher.php:306
+msgid "The request was blocked because the host is not allowed."
+msgstr "許可されていないホストのため、リクエストをブロックしました。"
+
+#: includes/evidence/class-package-reader.php:322
+msgid "No zip library is available."
+msgstr "Zip を読むライブラリがありません。"
+
+#: includes/evidence/class-package-reader.php:182
+#: includes/evidence/class-package-reader.php:194
+msgid "The file is too large to read."
+msgstr "ファイルが大きすぎて読めません。"
+
+#: includes/evidence/class-package-reader.php:177
+msgid "The file is not in the plugin package."
+msgstr "そのファイルはプラグインのパッケージにありません。"
+
+#: includes/evidence/class-package-reader.php:146
+msgid "The plugin package is compressed too strongly to be read safely."
+msgstr "プラグインのパッケージの圧縮率が高すぎて、安全に読めません。"
+
+#: includes/evidence/class-package-reader.php:142
+msgid "The plugin package is too large when uncompressed."
+msgstr "プラグインのパッケージは、展開したときの大きさが大きすぎます。"
+
+#: includes/evidence/class-package-reader.php:130
+#: includes/evidence/class-package-reader.php:244
+#: includes/evidence/class-package-reader.php:291
+#: includes/evidence/class-package-reader.php:302
+#: includes/evidence/class-package-reader.php:329
+msgid "The plugin package is not a valid zip file."
+msgstr "プラグインのパッケージが正しい zip ファイルではありません。"
+
+#: includes/evidence/class-package-reader.php:118
+#: includes/evidence/class-package-reader.php:121
+#: includes/evidence/class-package-reader.php:134
+msgid "The plugin package has too many files."
+msgstr "プラグインのパッケージのファイルが多すぎます。"
+
+#: includes/evidence/class-package-reader.php:109
+#: includes/evidence/class-package-reader.php:191
+#: includes/evidence/class-remote-fetcher.php:352
+msgid "The plugin package could not be read."
+msgstr "プラグインのパッケージを読めませんでした。"
+
+#: includes/evidence/class-forum-monitor.php:279
+#: includes/evidence/class-forum-monitor.php:282
+#: includes/evidence/class-forum-monitor.php:289
+msgid "The forum feed could not be read."
+msgstr "フォーラムの RSS を読めませんでした。"
+
+#: includes/evidence/class-forum-monitor.php:173
+msgid "The PHP SimpleXML extension is not available."
+msgstr "PHP の SimpleXML 拡張が使えません。"
+
+#: includes/evidence/class-forum-monitor.php:170
+#: includes/evidence/class-remote-fetcher.php:197
+#: includes/evidence/class-remote-fetcher.php:296
+msgid "Invalid plugin slug or version."
+msgstr "プラグインのスラッグまたはバージョンが正しくありません。"
+
+#. translators: %s: file path in the plugin.
+#: includes/evidence/class-code-differ.php:338
+msgid "Verification failed: %s does not match its checksum."
+msgstr "照合に失敗しました: %s がチェックサムと合いません。"
+
+#. translators: %s: file path in the plugin.
+#: includes/evidence/class-code-differ.php:329
+msgid "The package does not match the checksums (%s is missing)."
+msgstr "パッケージがチェックサムと合いません (%s がありません)。"
+
+#. translators: %s: size limit, e.g. "64 MB".
+#: includes/evidence/class-code-differ.php:232
+msgid "The plugin package is larger than the limit (%s)."
+msgstr "プラグインのパッケージが上限 (%s) より大きいです。"
+
+#: includes/evidence/class-code-differ.php:158
+msgid "WordPress.org has no checksums for the new version."
+msgstr "WordPress.org に新しいバージョンのチェックサムがありません。"
+
+#: includes/evidence/class-code-differ.php:151
+msgid "The plugin is a single file; there is no package to compare."
+msgstr "1ファイルだけのプラグインなので、比べるパッケージがありません。"
+
+#: includes/evidence/class-code-differ.php:148
+msgid "No zip library is available (ZipArchive or PclZip)."
+msgstr "Zip を読むライブラリ (ZipArchive か PclZip) がありません。"
+
+#: includes/evidence/class-code-differ.php:145
+msgid "The PHP tokenizer extension is not available."
+msgstr "PHP の tokenizer 拡張がありません。"
+
+#: includes/class-score-composer.php:316
+msgid "Blocker"
+msgstr "要件不一致"
+
+#: includes/class-score-composer.php:315 includes/class-score-composer.php:329
+msgid "High"
+msgstr "高"
+
+#: includes/class-score-composer.php:314 includes/class-score-composer.php:328
+msgid "Medium"
+msgstr "中"
+
+#: includes/class-score-composer.php:313 includes/class-score-composer.php:327
+msgid "Low"
+msgstr "低"
+
+#: includes/class-score-composer.php:302
+msgid "Hold"
+msgstr "保留"
+
+#: includes/class-score-composer.php:301
+msgid "Test on staging first"
+msgstr "ステージングで確認"
+
+#: includes/class-score-composer.php:300
+msgid "Update after taking a backup"
+msgstr "バックアップ後に更新"
+
+#: includes/class-score-composer.php:299
+msgid "OK to update"
+msgstr "そのまま更新可"
+
+#. translators: %s: error code.
+#: includes/class-score-composer.php:157
+msgid "code %s"
+msgstr "コード %s"
+
+#. translators: 1: error code, 2: HTTP status code.
+#: includes/class-score-composer.php:155
+msgid "code %1$s, HTTP %2$d"
+msgstr "コード %1$s、HTTP %2$d"
+
+#: includes/class-score-composer.php:152 includes/class-wp-ai-client.php:61
+msgid "The AI provider returned an error."
+msgstr "AI プロバイダーがエラーを返しました。"
+
+#: includes/class-score-composer.php:148 includes/class-wp-ai-client.php:51
+msgid "No AI provider is configured in Settings > Connectors."
+msgstr "「設定 → コネクタ」で AI プロバイダーが設定されていません。"
+
+#: includes/class-rule-scorer.php:766
+msgid "membership"
+msgstr "会員制"
+
+#: includes/class-rule-scorer.php:765
+msgid "cache / optimization"
+msgstr "キャッシュ / 最適化"
+
+#: includes/class-rule-scorer.php:764
+msgid "e-commerce"
+msgstr "e コマース"
+
+#: includes/class-rule-scorer.php:763
+msgid "page builder"
+msgstr "ページビルダー"
+
+#. translators: %d: number of template files.
+#: includes/class-rule-scorer.php:684
+msgid "%d template overridden by the theme no longer exists in the new version; the theme's copy may stop being used."
+msgid_plural "%d templates overridden by the theme no longer exist in the new version; the theme's copies may stop being used."
+msgstr[0] "テーマが上書きしているテンプレート%d件の元が新しいバージョンにありません。テーマ側のファイルが使われなくなる可能性があります。"
+
+#: includes/class-rule-scorer.php:681
+msgid "The support forum could not be read; reports after the release are unknown (lower confidence)."
+msgstr "サポートフォーラムを読めなかったため、公開後の報告は分かりません (確度を下げます)。"
+
+#. translators: %d: number of hours.
+#: includes/class-rule-scorer.php:679
+msgid "Released less than %d hours ago; the forum may not have reports yet (lower confidence)."
+msgstr "公開から%d時間たっていないため、フォーラムにまだ報告が来ていないかもしれません (確度を下げます)。"
+
+#. translators: %d: number of forum topics.
+#: includes/class-rule-scorer.php:676
+msgid "%d bug-like forum topic since the release names another plugin or the theme active on this site."
+msgid_plural "%d bug-like forum topics since the release name other plugins or the theme active on this site."
+msgstr[0] "公開後の不具合らしいトピックのうち%d件が、このサイトで有効な他のプラグインかテーマの名前を挙げています。"
+
+#. translators: 1: ratio such as 2.8, 2: number of topics.
+#: includes/class-rule-scorer.php:673
+msgid "New forum topics per day are %1$s times what they were before the release (%2$d topics since)."
+msgstr "フォーラムの1日あたりの新しいトピックが、公開前の%1$s倍になっています (公開後%2$d件)。"
+
+#. translators: %d: number of forum topics.
+#: includes/class-rule-scorer.php:670
+msgid "%d forum topic since the release looks like a bug report; too few to tell (no points, lower confidence)."
+msgid_plural "%d forum topics since the release look like bug reports; too few to tell (no points, lower confidence)."
+msgstr[0] "公開後のフォーラムで不具合らしいトピックは%d件だけで、判断できません (点は足さず、確度を下げます)。"
+
+#. translators: 1: number of forum topics, 2: usual number for the forum's
+#. volume, such as 2.5.
+#: includes/class-rule-scorer.php:667
+msgid "%1$d forum topic since the release looks like a bug report; about as many as usual for this forum (about %2$s; no points)."
+msgid_plural "%1$d forum topics since the release look like bug reports; about as many as usual for this forum (about %2$s; no points)."
+msgstr[0] "公開後のフォーラムで不具合らしいトピックは%1$d件で、このフォーラムの普段の量 (約%2$s件) と同じくらいです (点なし)。"
+
+#. translators: 1: number of forum topics, 2: usual number for the forum's
+#. volume, such as 2.5.
+#: includes/class-rule-scorer.php:664
+msgid "%1$d topic in the WordPress.org support forum since the new version was released looks like a bug report after updating, more than usual for this forum (about %2$s)."
+msgid_plural "%1$d topics in the WordPress.org support forum since the new version was released look like bug reports after updating, more than usual for this forum (about %2$s)."
+msgstr[0] "新しいバージョンの公開後、WordPress.org のサポートフォーラムで更新後の不具合の報告らしいトピックが%1$d件あり、このフォーラムの普段の量 (約%2$s件) より多くなっています。"
+
+#. translators: %d: number of forum topics.
+#: includes/class-rule-scorer.php:661
+msgid "%d topic in the WordPress.org support forum since the new version was released looks like a bug report after updating."
+msgid_plural "%d topics in the WordPress.org support forum since the new version was released look like bug reports after updating."
+msgstr[0] "新しいバージョンの公開後、WordPress.org のサポートフォーラムのトピック%d件が、更新後の不具合の報告らしく見えます。"
+
+#: includes/class-rule-scorer.php:656
+msgid "The code diff finished and found no use of removed or changed code in the theme, other plugins or mu-plugins."
+msgstr "コードの差分を最後まで調べ、消えるか変わるコードをテーマ、他のプラグイン、mu-plugins が使っている箇所は見つかりませんでした。"
+
+#. translators: %d: number of names.
+#: includes/class-rule-scorer.php:654
+msgid "%d removed name may be used through an object method call or a REST URL (not verified; no points)."
+msgid_plural "%d removed names may be used through object method calls or REST URLs (not verified; no points)."
+msgstr[0] "消える名前のうち%d件が、オブジェクトのメソッド呼び出しか REST の URL で使われているかもしれません (未確認のため点数なし)。"
+
+#. translators: %d: number of removed functions, classes, methods, constants
+#. and hooks.
+#: includes/class-rule-scorer.php:651
+msgid "The new version removes %d public functions, classes, methods, constants or hooks."
+msgstr "新しいバージョンでは公開の関数、クラス、メソッド、定数、フックが%d件消えます。"
+
+#. translators: %d: number of functions, methods or hooks.
+#: includes/class-rule-scorer.php:648
+msgid "%d function, method or hook deprecated in the new version is used by the theme, another plugin or a mu-plugin (notices only)."
+msgid_plural "%d functions, methods or hooks deprecated in the new version are used by the theme, other plugins or mu-plugins (notices only)."
+msgstr[0] "新しいバージョンで非推奨になる関数、メソッド、フックのうち%d件を、テーマ、他のプラグイン、mu-plugins が使っています (通知が出るだけです)。"
+
+#. translators: %d: number of script or style handles.
+#: includes/class-rule-scorer.php:645
+msgid "%d script or style handle removed in the new version is used by the theme, another plugin or a mu-plugin."
+msgid_plural "%d script or style handles removed in the new version are used by the theme, other plugins or mu-plugins."
+msgstr[0] "新しいバージョンで消えるスクリプト、スタイルのハンドルのうち%d件を、テーマ、他のプラグイン、mu-plugins が使っています。"
+
+#. translators: %d: number of blocks or shortcodes.
+#: includes/class-rule-scorer.php:642
+msgid "%d block or shortcode removed in the new version is used in the theme or in published posts."
+msgid_plural "%d blocks or shortcodes removed in the new version are used in the theme or in published posts."
+msgstr[0] "新しいバージョンで消えるブロック、ショートコードのうち%d件が、テーマか公開済みの投稿で使われています。"
+
+#. translators: %d: number of hooks.
+#: includes/class-rule-scorer.php:639
+msgid "%d hook no longer fired by the new version is used by the theme, another plugin or a mu-plugin; what it adds or changes may disappear."
+msgid_plural "%d hooks no longer fired by the new version are used by the theme, other plugins or mu-plugins; what they add or change may disappear."
+msgstr[0] "新しいバージョンで呼ばれなくなるフックのうち%d件を、テーマ、他のプラグイン、mu-plugins が使っています。それで足したり変えたりしているものが消えることがあります。"
+
+#. translators: %d: number of functions or methods.
+#: includes/class-rule-scorer.php:636
+msgid "%d function or method now requires more arguments than the theme, another plugin or a mu-plugin passes."
+msgid_plural "%d functions or methods now require more arguments than the theme, other plugins or mu-plugins pass."
+msgstr[0] "%d件の関数、メソッドで、必須の引数がテーマ、他のプラグイン、mu-plugins の渡す数より多くなります。"
+
+#. translators: %d: number of functions, classes, methods or constants.
+#: includes/class-rule-scorer.php:633
+msgid "%d removed function, class or method is used behind an existence check; the feature using it may stop silently."
+msgid_plural "%d removed functions, classes or methods are used behind existence checks; the features using them may stop silently."
+msgstr[0] "消える関数、クラス、メソッドのうち%d件を、存在を確かめたうえで使っています。それを使う機能が黙って止まることがあります。"
+
+#. translators: %d: number of functions, classes, methods or constants.
+#: includes/class-rule-scorer.php:630
+msgid "%d function, class, method or constant removed in the new version is used directly by the theme, another plugin or a mu-plugin (possible fatal error)."
+msgid_plural "%d functions, classes, methods or constants removed in the new version are used directly by the theme, other plugins or mu-plugins (possible fatal errors)."
+msgstr[0] "新しいバージョンで消える関数、クラス、メソッド、定数のうち%d件を、テーマ、他のプラグイン、mu-plugins が直接使っています (致命的エラーのおそれ)。"
+
+#. translators: %d: number of template files.
+#: includes/class-rule-scorer.php:627
+msgid "%d template overridden by the theme is rewritten in the new version (no version tag to compare)."
+msgid_plural "%d templates overridden by the theme are rewritten in the new version (no version tag to compare)."
+msgstr[0] "テーマが上書きしているテンプレート%d件の元が、新しいバージョンで書き換わります (比べられるバージョンの印はありません)。"
+
+#. translators: %d: number of template files.
+#: includes/class-rule-scorer.php:624
+msgid "%d template overridden by the theme is already outdated; the update widens the gap."
+msgid_plural "%d templates overridden by the theme are already outdated; the update widens the gap."
+msgstr[0] "テーマが上書きしているテンプレート%d件はすでに古く、更新で差が広がります。"
+
+#: includes/class-rule-scorer.php:621
+msgid "Outdated overrides include checkout, cart, account or email templates."
+msgstr "古い上書きに、チェックアウト、カート、アカウント、メールのテンプレートが含まれます。"
+
+#. translators: %d: number of template files.
+#: includes/class-rule-scorer.php:619
+msgid "%d template overridden by the theme becomes outdated with this update."
+msgid_plural "%d templates overridden by the theme become outdated with this update."
+msgstr[0] "テーマが上書きしているテンプレート%d件が、この更新で古くなります。"
+
+#: includes/class-rule-scorer.php:616
+msgid "No changelog found for this version range; the score is less certain."
+msgstr "この範囲の更新履歴が見つからないため、スコアの確度は低めです。"
+
+#. translators: %s: plugin category label.
+#: includes/class-rule-scorer.php:614
+msgid "Plugin type that often affects display or core flows (%s)."
+msgstr "表示や主要な流れに影響しやすい種類のプラグインです (%s)。"
+
+#. translators: %s: comma-separated plugin slugs.
+#: includes/class-rule-scorer.php:611
+msgid "Add-on of another plugin (%s); compatibility depends on both versions."
+msgstr "他のプラグイン (%s) のアドオンです。互換性は両方のバージョンに左右されます。"
+
+#. translators: %s: comma-separated plugin slugs.
+#: includes/class-rule-scorer.php:608
+msgid "Other active plugins depend on this plugin: %s."
+msgstr "他の有効なプラグインがこのプラグインに依存しています: %s。"
+
+#. translators: %d: number of days.
+#: includes/class-rule-scorer.php:605
+msgid "Released less than %d days ago."
+msgstr "公開から%d日未満です。"
+
+#. translators: %d: number of days.
+#: includes/class-rule-scorer.php:602
+msgid "Released less than %d days ago; early bugs may not be reported yet."
+msgstr "公開から%d日未満です。初期の不具合がまだ報告されていない可能性があります。"
+
+#. translators: 1: tested up to version, 2: current WordPress version.
+#: includes/class-rule-scorer.php:599
+msgid "Tested only up to WordPress %1$s (this site: %2$s)."
+msgstr "WordPress %1$s までしか検証されていません (このサイト: %2$s)。"
+
+#. translators: %d: number of releases.
+#: includes/class-rule-scorer.php:596
+msgid "Jumps across %d releases at once."
+msgstr "%d個のリリースを一度に飛び越えます。"
+
+#. translators: 1: installed version, 2: new version.
+#: includes/class-rule-scorer.php:593
+msgid "Version format could not be compared (%1$s → %2$s)."
+msgstr "バージョンの形式を比較できませんでした (%1$s → %2$s)。"
+
+#. translators: 1: installed version, 2: new version.
+#: includes/class-rule-scorer.php:590
+msgid "Patch-level change (%1$s → %2$s)."
+msgstr "パッチレベルの変更 (%1$s → %2$s)。"
+
+#. translators: 1: installed version, 2: new version.
+#: includes/class-rule-scorer.php:587
+msgid "Minor version change (%1$s → %2$s)."
+msgstr "マイナーバージョンの変更 (%1$s → %2$s)。"
+
+#. translators: 1: installed version, 2: new version.
+#: includes/class-rule-scorer.php:584
+msgid "New major version (%1$s → %2$s); this plugin moves to a new major version after x.9 as a routine release, so it is weighed less than a major change."
+msgstr "新しいメジャーバージョン (%1$s → %2$s)。このプラグインはいつも x.9 の次をメジャーバージョンにしているので、メジャーバージョンより軽く見ています。"
+
+#. translators: 1: installed version, 2: new version.
+#: includes/class-rule-scorer.php:581
+msgid "New major version (%1$s → %2$s); this plugin numbers its versions by year, so it is weighed less than a major change."
+msgstr "新しいメジャーバージョン (%1$s → %2$s)。このプラグインは年をバージョン番号にしているので、メジャーバージョンより軽く見ています。"
+
+#. translators: 1: installed version, 2: new version.
+#: includes/class-rule-scorer.php:577
+msgid "Major version change (%1$s → %2$s)."
+msgstr "メジャーバージョンの変更 (%1$s → %2$s)。"
+
+#: includes/class-rule-scorer.php:574
+msgid "Base risk of any update."
+msgstr "どの更新にもある基礎リスク。"
+
+#. translators: 1: required PHP version, 2: current PHP version.
+#: includes/class-rule-scorer.php:572
+msgid "Requires PHP %1$s, but this site runs %2$s."
+msgstr "PHP %1$s 以上が必要ですが、このサイトは %2$s です。"
+
+#. translators: 1: required WordPress version, 2: current WordPress version.
+#: includes/class-rule-scorer.php:569
+msgid "Requires WordPress %1$s, but this site runs %2$s."
+msgstr "WordPress %1$s 以上が必要ですが、このサイトは %2$s です。"
+
+#: includes/class-rest-controller.php:211
+#: includes/evidence/class-job-runner.php:177
+msgid "The job was not found. It may have finished or expired."
+msgstr "ジョブが見つかりません。終了したか、期限切れになった可能性があります。"
+
+#: includes/class-rest-controller.php:154
+msgid "Sorry, you are not allowed to do that."
+msgstr "この操作を行う権限がありません。"
+
+#: includes/class-analyzer.php:1250
+msgid "The analysis result was not found."
+msgstr "分析結果が見つかりません。"
+
+#: includes/class-analyzer.php:1108
+msgid "Collecting this evidence did not finish within a day."
+msgstr "この証拠の収集が1日以内に終わりませんでした。"
+
+#: includes/class-analyzer.php:772
+msgid "The working data of the code diff was lost (temporary files may have been deleted). Analyze again."
+msgstr "コードの差分の作業データがなくなりました (一時ファイルが消された可能性があります)。もう一度分析してください。"
+
+#: includes/class-analyzer.php:762
+#: includes/evidence/class-remote-fetcher.php:300
+msgid "A temporary file could not be created."
+msgstr "一時ファイルを作れませんでした。"
+
+#: includes/class-analyzer.php:750
+msgid "The plugin is not on WordPress.org, so its new version is not downloaded."
+msgstr "WordPress.org にないプラグインなので、新しいバージョンはダウンロードしません。"
+
+#: includes/class-analyzer.php:692
+msgid "The plugin is not on WordPress.org, so the new version's templates cannot be checked."
+msgstr "WordPress.org にないプラグインのため、新しいバージョンのテンプレートは確認できません。"
+
+#: includes/class-analyzer.php:490
+msgid "The plugin is not on WordPress.org, so it has no forum there."
+msgstr "WordPress.org にないプラグインのため、フォーラムがありません。"
+
+#: includes/class-analyzer.php:233
+msgid "No pending update for this plugin."
+msgstr "このプラグインに更新はありません。"
+
+#: includes/class-ai-analyzer.php:259 includes/class-score-composer.php:150
+msgid "The AI response did not match the expected format."
+msgstr "AI の応答が想定の形式と一致しませんでした。"
+
+#: includes/class-ai-analyzer.php:256 includes/class-score-composer.php:149
+msgid "The AI response was not valid JSON."
+msgstr "AI の応答が正しい JSON ではありませんでした。"
+
+#: includes/class-abilities.php:170
+msgid "Lists the active theme's overrides of plugin templates (WooCommerce, The Events Calendar, LearnPress and generic ones) and whether they are already outdated. Local only; makes no external requests."
+msgstr "有効なテーマによるプラグインのテンプレートの上書き (WooCommerce、The Events Calendar、LearnPress と汎用) と、すでに古いかどうかを一覧します。サイト内だけで調べ、外部には通信しません。"
+
+#: includes/class-abilities.php:169
+msgid "Get template overrides"
+msgstr "テンプレート上書きを取得"
+
+#: includes/class-abilities.php:139
+msgid "Runs the next part of an analysis job started by monomi/analyze and returns its state. When the status is \"complete\", the result is included."
+msgstr "開始した分析ジョブ monomi/analyze  の次の区切りを実行し、状態を返します。status が \"complete\" のときは結果も含みます。"
+
+#: includes/class-abilities.php:138
+msgid "Continue an update risk analysis"
+msgstr "更新リスクの分析を続ける"
+
+#: includes/class-abilities.php:78
+msgid "Analyzes the risk of applying the pending update of a plugin, including theme template overrides it makes outdated, code it removes or changes that the theme, other plugins or mu-plugins use (with file and line), and bug reports in the plugin's WordPress.org support forum since the release. Uses the AI provider configured in Settings > Connectors when available (may incur provider cost); cached per version and environment. If evidence collection does not finish in time, returns a job id to continue with monomi/get-job."
+msgstr "プラグインの保留中の更新を適用したときのリスクを分析します。更新で古くなるテーマのテンプレート上書き、更新で消えるか変わるコードのうちテーマ、他のプラグイン、mu-plugins が使っているもの (ファイルと行つき)、公開後のプラグインの WordPress.org サポートフォーラムでの不具合の報告も含みます。「設定 → コネクタ」の AI プロバイダーがあれば使います (プロバイダーの料金がかかることがあります)。結果はバージョンと環境ごとにキャッシュします。証拠の収集が時間内に終わらないときはジョブ ID を返すので、monomi/get-job で続けます。"
+
+#: includes/class-abilities.php:52
+msgid "Lists plugins with pending updates and their latest risk score (0-100), level, confidence and recommended action. Does not call AI."
+msgstr "更新待ちのプラグインと、最新のリスクスコア (0〜100)、レベル、確度、推奨アクションを一覧します。AI は呼びません。"
+
+#: includes/class-abilities.php:51
+msgid "Get update risk scores"
+msgstr "更新リスクのスコアを取得"
+
+#: includes/class-abilities.php:33
+msgid "Risk scores for pending plugin updates."
+msgstr "更新待ちのプラグインのリスクスコア。"
+
+#: includes/class-abilities.php:32
+msgid "Update risk"
+msgstr "更新リスク"
+
+#: includes/admin/class-admin-page.php:1404
+msgid "API / integrations"
+msgstr "API / 外部連携"
+
+#: includes/admin/class-admin-page.php:1403
+msgid "Database migration"
+msgstr "データベースの移行"
+
+#: includes/admin/class-admin-page.php:1402
+msgid "Performance"
+msgstr "パフォーマンス"
+
+#: includes/admin/class-admin-page.php:1401
+msgid "Forms"
+msgstr "フォーム"
+
+#: includes/admin/class-admin-page.php:1400
+msgid "Checkout"
+msgstr "決済"
+
+#: includes/admin/class-admin-page.php:1399
+msgid "Admin screens"
+msgstr "管理画面"
+
+#: includes/admin/class-admin-page.php:1398
+msgid "Front-end display"
+msgstr "フロントの表示"
+
+#: includes/admin/class-admin-page.php:1387
+msgid "method of an object"
+msgstr "オブジェクトのメソッド"
+
+#: includes/admin/class-admin-page.php:1386
+msgid "REST URL"
+msgstr "REST の URL"
+
+#: includes/admin/class-admin-page.php:1385
+msgid "shortcode"
+msgstr "ショートコード"
+
+#: includes/admin/class-admin-page.php:1384
+msgid "block markup"
+msgstr "ブロックのマークアップ"
+
+#: includes/admin/class-admin-page.php:1383
+msgid "dependency or enqueue"
+msgstr "依存または読み込み"
+
+#: includes/admin/class-admin-page.php:1382
+msgid "hooked"
+msgstr "フックへの登録"
+
+#: includes/admin/class-admin-page.php:1381
+msgid "constant"
+msgstr "定数"
+
+#: includes/admin/class-admin-page.php:1380
+msgid "instanceof"
+msgstr "instanceof"
+
+#: includes/admin/class-admin-page.php:1379
+msgid "implements"
+msgstr "implements"
+
+#: includes/admin/class-admin-page.php:1378
+msgid "extends"
+msgstr "extends"
+
+#: includes/admin/class-admin-page.php:1377
+msgid "static access"
+msgstr "静的な参照"
+
+#: includes/admin/class-admin-page.php:1376
+msgid "new"
+msgstr "new"
+
+#: includes/admin/class-admin-page.php:1375
+msgid "callback by name"
+msgstr "名前でのコールバック"
+
+#: includes/admin/class-admin-page.php:1374
+msgid "call"
+msgstr "呼び出し"
+
+#: includes/admin/class-admin-page.php:1363
+msgid "REST route removed"
+msgstr "REST ルートの削除"
+
+#: includes/admin/class-admin-page.php:1362
+msgid "Script/style handle removed"
+msgstr "スクリプト / スタイルのハンドルの削除"
+
+#: includes/admin/class-admin-page.php:1361
+msgid "Shortcode removed"
+msgstr "ショートコードの削除"
+
+#: includes/admin/class-admin-page.php:1360
+msgid "Block attribute removed"
+msgstr "ブロックの属性の削除"
+
+#: includes/admin/class-admin-page.php:1359
+msgid "Block removed"
+msgstr "ブロックの削除"
+
+#: includes/admin/class-admin-page.php:1358
+msgid "Newly deprecated"
+msgstr "新たに非推奨"
+
+#: includes/admin/class-admin-page.php:1357
+msgid "Hook no longer fired"
+msgstr "フックが呼ばれなくなる"
+
+#: includes/admin/class-admin-page.php:1356
+msgid "More required arguments"
+msgstr "必須の引数が増加"
+
+#: includes/admin/class-admin-page.php:1355
+msgid "Constant removed"
+msgstr "定数の削除"
+
+#: includes/admin/class-admin-page.php:1354
+msgid "Method removed"
+msgstr "メソッドの削除"
+
+#: includes/admin/class-admin-page.php:1353
+msgid "Class removed"
+msgstr "クラスの削除"
+
+#: includes/admin/class-admin-page.php:1352
+msgid "Function removed"
+msgstr "関数の削除"
+
+#. translators: %d: number of changes.
+#: includes/admin/class-admin-page.php:1332
+msgid "%d removed or changed name"
+msgid_plural "%d removed or changed names"
+msgstr[0] "消えるか変わる名前%d件"
+
+#: includes/admin/class-admin-page.php:1325
+msgid "No use of the removed or changed names was found in the theme, other active plugins or mu-plugins. Dynamic calls cannot be traced, so this does not prove the update is safe."
+msgstr "消えるか変わる名前は、テーマ、有効な他のプラグイン、mu-plugins では使われていませんでした。動的な呼び出しは追えないので、更新が安全だという証明にはなりません。"
+
+#. translators: 1: shown, 2: total.
+#: includes/admin/class-admin-page.php:1319
+msgid "Showing %1$d of %2$d usages. See all with: wp monomi diff"
+msgstr "使用箇所%2$d件のうち%1$d件を表示しています。すべては wp monomi diff で見られます。"
+
+#. translators: %d: number of posts (counted up to 100).
+#: includes/admin/class-admin-page.php:1300
+msgid "%d post"
+msgid_plural "%d posts"
+msgstr[0] "%d件の投稿"
+
+#: includes/admin/class-admin-page.php:1296
+msgid "Published posts"
+msgstr "公開済みの投稿"
+
+#: includes/admin/class-admin-page.php:1272
+msgid "not verified"
+msgstr "未確認"
+
+#: includes/admin/class-admin-page.php:1269
+msgid "behind an existence check"
+msgstr "存在の確認つき"
+
+#: includes/admin/class-admin-page.php:1252
+msgid "Note"
+msgstr "備考"
+
+#: includes/admin/class-admin-page.php:1251
+msgid "File:line"
+msgstr "ファイル:行"
+
+#: includes/admin/class-admin-page.php:1250
+msgid "Used by"
+msgstr "使用元"
+
+#: includes/admin/class-admin-page.php:1249
+msgid "Change"
+msgstr "変更"
+
+#: includes/admin/class-admin-page.php:1248
+msgid "Name"
+msgstr "名前"
+
+#. translators: %d: number of places.
+#: includes/admin/class-admin-page.php:1241
+msgid "Where it is used on this site (%d)"
+msgid_plural "Where they are used on this site (%d)"
+msgstr[0] "このサイトで使われている箇所 (%d)"
+
+#. translators: %s: comma-separated hook names, each followed by who still
+#. fires it.
+#: includes/admin/class-admin-page.php:1231
+msgid "Not counted as removed: hooks this plugin no longer fires but WordPress core or another plugin still fires: %s."
+msgstr "消えたものとして数えていないフック (このプラグインは発火しなくなったが、WordPress コアや他のプラグインが発火し続けるもの): %s。"
+
+#: includes/admin/class-admin-page.php:1225
+msgid "WordPress core"
+msgstr "WordPress コア"
+
+#: includes/admin/class-admin-page.php:1219
+msgid "Nothing removed or changed that Monomi checks."
+msgstr "Monomi が確かめるもので、消えるか変わるものはありません。"
+
+#: includes/admin/class-admin-page.php:1212
+msgid "Removed or changed in the new version"
+msgstr "新しいバージョンで消えるか変わるもの"
+
+#. translators: %d: number of files.
+#: includes/admin/class-admin-page.php:1199
+msgid "%d installed file differs from the released version (edited locally); the installed code was compared."
+msgid_plural "%d installed files differ from the released version (edited locally); the installed code was compared."
+msgstr[0] "入っているファイルのうち%d件が配布されているバージョンと違います (手元で編集されています)。入っているコードのほうを比べました。"
+
+#. translators: 1: number of files, 2: number of components.
+#: includes/admin/class-admin-page.php:1190
+msgid "%1$d files in %2$d components (theme, other plugins, mu-plugins)"
+msgstr "%2$d個の部品 (テーマ、他のプラグイン、mu-plugins) の%1$dファイル"
+
+#. translators: 1: number of files, 2: number of components.
+#: includes/admin/class-admin-page.php:1190
+msgid "Searched"
+msgstr "検索範囲"
+
+#. translators: 1: changed files, 2: added files, 3: removed files.
+#: includes/admin/class-admin-page.php:1188
+msgid "%1$d changed, %2$d added, %3$d removed"
+msgstr "変更%1$d、追加%2$d、削除%3$d"
+
+#. translators: 1: changed files, 2: added files, 3: removed files.
+#: includes/admin/class-admin-page.php:1188
+msgid "PHP files"
+msgstr "PHP ファイル"
+
+#: includes/admin/class-admin-page.php:1186
+msgid "Versions compared"
+msgstr "比べたバージョン"
+
+#. translators: %s: reason.
+#: includes/admin/class-admin-page.php:1176
+msgid "Not compared (%s)."
+msgstr "比べていません (%s)。"
+
+#. translators: %s: comma-separated slugs.
+#: includes/admin/class-admin-page.php:1140
+msgid "(names %s, active on this site)"
+msgstr "(このサイトで有効な %s の名前あり)"
+
+#: includes/admin/class-admin-page.php:1126
+msgid "Titles are written by forum users and shown as is; Monomi does not check them."
+msgstr "題名はフォーラムの利用者が書いたもので、そのまま表示しています。Monomi は内容を確かめていません。"
+
+#: includes/admin/class-admin-page.php:1123
+msgid "The forum feed does not reach back to the release, so earlier reports are missing."
+msgstr "フォーラムの RSS が公開日までさかのぼれないため、それより前の報告は数えられていません。"
+
+#: includes/admin/class-admin-page.php:1120
+msgid "The release date is not known; it is counted from when Monomi first saw the update."
+msgstr "公開日が分からないため、Monomi がこの更新を最初に見た時から数えています。"
+
+#. translators: 1: number of support threads, 2: number resolved.
+#: includes/admin/class-admin-page.php:1115
+msgid "%1$d (%2$d resolved)"
+msgstr "%1$d件 (解決%2$d件)"
+
+#. translators: 1: number of support threads, 2: number resolved.
+#: includes/admin/class-admin-page.php:1115
+msgid "Support threads (last two months)"
+msgstr "サポートスレッド (直近2か月)"
+
+#. translators: 1: topics, 2: days.
+#: includes/admin/class-admin-page.php:1113
+msgid "%1$d topics in %2$s days"
+msgstr "%2$s日で%1$d件"
+
+#. translators: 1: topics, 2: days.
+#: includes/admin/class-admin-page.php:1113
+msgid "Before the release"
+msgstr "公開前"
+
+#. translators: 1: new topics, 2: topics that look like bug reports.
+#: includes/admin/class-admin-page.php:1111
+msgid "%1$d new topics, %2$d look like bug reports"
+msgstr "新しいトピック%1$d件、うち不具合らしいもの%2$d件"
+
+#. translators: 1: new topics, 2: topics that look like bug reports.
+#: includes/admin/class-admin-page.php:1111
+msgid "Since the release"
+msgstr "公開後"
+
+#: includes/admin/class-admin-page.php:1109
+msgid "Forum read"
+msgstr "フォーラムの取得日時"
+
+#: includes/admin/class-admin-page.php:1108
+msgid "Topics seen since"
+msgstr "トピックの記録開始"
+
+#: includes/admin/class-admin-page.php:1107
+msgid "Released"
+msgstr "公開日"
+
+#. translators: %s: human time difference.
+#: includes/admin/class-admin-page.php:1104
+msgid "%s ago"
+msgstr "%s前"
+
+#. translators: 1: number of support threads, 2: number resolved.
+#: includes/admin/class-admin-page.php:1094
+msgid "Support threads in the last two months: %1$d (%2$d resolved)."
+msgstr "直近2か月のサポートスレッド: %1$d件 (解決%2$d件)。"
+
+#. translators: %s: reason.
+#: includes/admin/class-admin-page.php:1090
+msgid "Not checked (%s)."
+msgstr "確認していません (%s)。"
+
+#: includes/admin/class-admin-page.php:1064
+msgid "Points add up within a kind; the kinds are combined so that each one closes part of the distance left to 100."
+msgstr "同じ種類の点は足し合わせ、種類どうしは100までの残りの一部ずつを埋めるように合成します。"
+
+#: includes/admin/class-admin-page.php:1058
+msgid "Rule points of each kind"
+msgstr "ルールの点の内訳 (種類ごと)"
+
+#: includes/admin/class-admin-page.php:1046
+msgid "evidence of safety"
+msgstr "安全の根拠"
+
+#: includes/admin/class-admin-page.php:1045
+msgid "support forum"
+msgstr "サポートフォーラム"
+
+#: includes/admin/class-admin-page.php:1044
+msgid "code diff"
+msgstr "コードの差分"
+
+#: includes/admin/class-admin-page.php:1043
+msgid "template overrides"
+msgstr "テンプレート上書き"
+
+#: includes/admin/class-admin-page.php:1042
+msgid "this site"
+msgstr "このサイト"
+
+#: includes/admin/class-admin-page.php:1041
+msgid "size of the update"
+msgstr "更新の大きさ"
+
+#: includes/admin/class-admin-page.php:945
+msgid "Not run (rule-based analysis only)."
+msgstr "未実行 (ルールベースの分析のみ)。"
+
+#: includes/admin/class-admin-page.php:943
+msgid "Not run: no AI provider is configured (Settings > Connectors)."
+msgstr "未実行: AI プロバイダーが設定されていません (「設定 → コネクタ」)。"
+
+#: includes/admin/class-admin-page.php:941
+msgid "Runs after the evidence is collected."
+msgstr "証拠を集め終えてから実行します。"
+
+#. translators: %s: error message.
+#: includes/admin/class-admin-page.php:937
+msgid "AI analysis failed; rule-based score shown. (%s)"
+msgstr "AI 分析に失敗したため、ルールベースのスコアを表示しています (%s)。"
+
+#. translators: 1: points added to the score, such as +8, 2: the AI's
+#. correction (−20 to +30), such as +20.
+#: includes/admin/class-admin-page.php:926
+msgid "Added to the score: %1$+d (the AI's correction of %2$+d, scaled to the room left)."
+msgstr "スコアへの加算: %1$+d (AI の補正%2$+dを、残りの幅に合わせて縮めたもの)。"
+
+#. translators: %+d: the AI's correction (−20 to −1), such as −10.
+#: includes/admin/class-admin-page.php:916
+msgid "The AI's correction of %+d was not applied: evidence from this site (template overrides or the code diff) shows a risk."
+msgstr "AI の補正%+dは反映していません。このサイトの証拠 (テンプレートの上書きまたはコードの差分) がリスクを示しているためです。"
+
+#: includes/admin/class-admin-page.php:895
+msgid "Affected areas:"
+msgstr "影響しうる範囲:"
+
+#: includes/admin/class-admin-page.php:886
+msgid "Possible conflicts with active plugins"
+msgstr "有効なプラグインとの競合の可能性"
+
+#: includes/admin/class-admin-page.php:874
+msgid "Possible breaking changes"
+msgstr "互換性を壊すおそれのある変更"
+
+#: includes/admin/class-admin-page.php:871
+msgid "This update may migrate the database. Take a backup first."
+msgstr "この更新はデータベースを移行する可能性があります。先にバックアップを取ってください。"
+
+#: includes/admin/class-admin-page.php:868
+msgid "AI recommendation:"
+msgstr "AI の推奨:"
+
+#: includes/admin/class-admin-page.php:861
+msgid "AI analysis"
+msgstr "AI による分析"
+
+#: includes/admin/class-admin-page.php:824
+msgid "Analyzed"
+msgstr "分析日時"
+
+#: includes/admin/class-admin-page.php:820
+msgid "AI adjustment"
+msgstr "AI の補正"
+
+#: includes/admin/class-admin-page.php:816
+msgid "Rules"
+msgstr "ルール"
+
+#: includes/admin/class-admin-page.php:812
+msgid "Score"
+msgstr "スコア"
+
+#: includes/admin/class-admin-page.php:790
+msgid "Support forum (WordPress.org)"
+msgstr "サポートフォーラム (WordPress.org)"
+
+#: includes/admin/class-admin-page.php:789
+msgid "Code diff and usages"
+msgstr "コードの差分と使用箇所"
+
+#: includes/admin/class-admin-page.php:782
+msgid "The changelog was long and was shortened before analysis."
+msgstr "更新履歴が長いため、切り詰めてから分析しました。"
+
+#: includes/admin/class-admin-page.php:768
+msgid "Size of the update and this site"
+msgstr "更新の大きさとこのサイト"
+
+#: includes/admin/class-admin-page.php:758
+msgid "Reasons and evidence"
+msgstr "根拠と内訳"
+
+#: includes/admin/class-admin-page.php:733
+msgid "Re-analyze"
+msgstr "再分析"
+
+#: includes/admin/class-admin-page.php:720
+msgid "Not analyzed yet"
+msgstr "未分析"
+
+#. translators: %s: reason.
+#: includes/admin/class-admin-page.php:650
+msgid "The new version's templates could not be compared (%s); only the installed templates were compared."
+msgstr "新しいバージョンのテンプレートとは比べられませんでした (%s)。インストール済みのテンプレートとだけ比べています。"
+
+#: includes/admin/class-admin-page.php:642
+#: includes/admin/class-admin-page.php:1191
+msgid "Checked"
+msgstr "確認日時"
+
+#: includes/admin/class-admin-page.php:641
+msgid "Overridden templates"
+msgstr "上書きしているテンプレート"
+
+#: includes/admin/class-admin-page.php:640
+msgid "Theme"
+msgstr "テーマ"
+
+#. translators: %s: reason.
+#: includes/admin/class-admin-page.php:633
+msgid "Could not be checked (%s)."
+msgstr "確認できませんでした (%s)。"
+
+#: includes/admin/class-admin-page.php:628
+#: includes/admin/class-admin-page.php:1082
+#: includes/admin/class-admin-page.php:1168
+msgid "Being checked…"
+msgstr "確認中…"
+
+#: includes/admin/class-admin-page.php:611
+msgid "No version tag"
+msgstr "バージョンの印なし"
+
+#: includes/admin/class-admin-page.php:610
+msgid "Up to date"
+msgstr "最新"
+
+#: includes/admin/class-admin-page.php:609
+msgid "Original removed in the new version"
+msgstr "新しいバージョンで元が削除"
+
+#: includes/admin/class-admin-page.php:608
+msgid "Original changes (no version tag)"
+msgstr "元が書き換わる (バージョンの印なし)"
+
+#: includes/admin/class-admin-page.php:607
+msgid "Already outdated"
+msgstr "すでに古い"
+
+#: includes/admin/class-admin-page.php:606
+msgid "Becomes outdated with this update"
+msgstr "この更新で古くなる"
+
+#: includes/admin/class-admin-page.php:585
+msgid "Unchanged"
+msgstr "変更なし"
+
+#: includes/admin/class-admin-page.php:585
+msgid "Changed"
+msgstr "変更あり"
+
+#: includes/admin/class-admin-page.php:579
+msgid "Could not be checked"
+msgstr "確認できず"
+
+#: includes/admin/class-admin-page.php:577
+msgid "Removed"
+msgstr "削除"
+
+#: includes/admin/class-admin-page.php:564
+msgid "Result"
+msgstr "判定"
+
+#: includes/admin/class-admin-page.php:562
+msgid "After the update"
+msgstr "更新後"
+
+#: includes/admin/class-admin-page.php:560
+msgid "Installed template"
+msgstr "インストール済みのテンプレート"
+
+#: includes/admin/class-admin-page.php:559
+msgid "Override version"
+msgstr "上書きのバージョン"
+
+#: includes/admin/class-admin-page.php:558
+msgid "File in the theme"
+msgstr "テーマ内のファイル"
+
+#: includes/admin/class-admin-page.php:551
+msgid "Parent theme"
+msgstr "親テーマ"
+
+#: includes/admin/class-admin-page.php:550
+msgid "Child theme"
+msgstr "子テーマ"
+
+#: includes/admin/class-admin-page.php:532
+msgid "Analyze the update"
+msgstr "更新を分析"
+
+#. translators: %s: new version.
+#: includes/admin/class-admin-page.php:530
+msgid "Update to %s is available."
+msgstr "%s への更新があります。"
+
+#: includes/admin/class-admin-page.php:519
+msgid "The active theme does not override templates of any active plugin that Monomi knows."
+msgstr "有効なテーマは、Monomi が知っている有効なプラグインのテンプレートを上書きしていません。"
+
+#: includes/admin/class-admin-page.php:517
+msgid "Theme copies of plugin templates, compared with the templates of the installed plugin version. To see which overrides a pending update makes outdated, analyze the update."
+msgstr "テーマが上書きしているプラグインのテンプレートを、インストール済みのバージョンのテンプレートと比べています。更新でどの上書きが古くなるかは、その更新を分析すると分かります。"
+
+#: includes/admin/class-admin-page.php:487
+msgid "Include support forum reports: counts, and the titles and dates of up to 15 bug-like topics since the release (never their text or authors)."
+msgstr "サポートフォーラムの報告を含める: 件数と、公開後の不具合らしいトピックの題名と日付 (最大15件。本文、投稿者は送らない)。"
+
+#: includes/admin/class-admin-page.php:482
+msgid "Include the code diff: removed or changed names, and where they are used (component slug, relative path and line only; never code)."
+msgstr "コードの差分を含める: 消えるか変わる名前と、その使用箇所 (部品のスラッグ、相対パス、行番号だけ。コードは送らない)。"
+
+#: includes/admin/class-admin-page.php:477
+msgid "Include template overrides that are or become outdated (paths in the theme and versions only)."
+msgstr "古いか古くなるテンプレート上書きを含める (テーマ内のパスとバージョンだけ)。"
+
+#: includes/admin/class-admin-page.php:472
+msgid "Include the list of active plugins (slug and version) to detect conflicts."
+msgstr "競合の検出のため、有効なプラグインの一覧 (スラッグとバージョン) を含める。"
+
+#: includes/admin/class-admin-page.php:466
+#: includes/admin/class-admin-page.php:469
+msgid "Data sent to AI"
+msgstr "AI に送る情報"
+
+#: includes/admin/class-admin-page.php:460
+msgid "Reads the forum's RSS feed on wordpress.org (only the plugin slug is sent, in the URL), at most once every 6 hours per plugin, also in the automatic analysis. The feed holds only the newest 30 topics, so Monomi keeps the dates of topics it has seen (60 days). Only the English forum is read."
+msgstr "WordPress.org のフォーラムの RSS を読みます (送るのは URL の中のプラグインのスラッグだけ)。1つのプラグインにつき6時間に1回まで、自動分析でも行います。RSS には最新の30件しかないため、見たトピックの日付を60日分残します。読むのは英語のフォーラムだけです。"
+
+#: includes/admin/class-admin-page.php:460
+msgid "Support forum"
+msgstr "サポートフォーラム"
+
+#: includes/admin/class-admin-page.php:459
+msgid "Only when you run an analysis (button, WP-CLI, Abilities), never in the automatic analysis. Downloads the new version's zip from downloads.wordpress.org (slug and version in the URL) to a temporary file, reads it as text without extracting or running it, and deletes it right away. Plugins not on WordPress.org are not downloaded."
+msgstr "分析を自分で実行したとき (ボタン、WP-CLI、Abilities) だけで、自動分析では行いません。新しいバージョンの zip を downloads.wordpress.org から一時ファイルにダウンロードし (URL にスラッグとバージョンが入ります)、展開も実行もせずにテキストとして読み、すぐに削除します。WordPress.org にないプラグインはダウンロードしません。"
+
+#: includes/admin/class-admin-page.php:459
+msgid "Code diff"
+msgstr "コードの差分"
+
+#: includes/admin/class-admin-page.php:458
+msgid "Downloads the new version's file checksums from downloads.wordpress.org and, only for templates your theme overrides, the template files from plugins.svn.wordpress.org. Only the plugin slug, version and file path are sent (in the URL). Plugins not on WordPress.org are compared with the installed templates only."
+msgstr "新しいバージョンのファイルのチェックサムを downloads.wordpress.org から、テーマが上書きしているテンプレートだけ plugins.svn.wordpress.org から取得します。送るのはプラグインのスラッグ、バージョン、ファイルのパス (URL の中) だけです。WordPress.org にないプラグインは、インストール済みのテンプレートとだけ比べます。"
+
+#: includes/admin/class-admin-page.php:457
+msgid "What is downloaded, and from where"
+msgstr "どこから何を取得するか"
+
+#: includes/admin/class-admin-page.php:455
+msgid "Larger packages are not compared (WooCommerce is about 17 MB)."
+msgstr "これより大きいものは比べません (WooCommerce は約17 MB)。"
+
+#: includes/admin/class-admin-page.php:452
+msgid "Largest zip to download"
+msgstr "ダウンロードする zip の上限"
+
+#: includes/admin/class-admin-page.php:449
+msgid "Count bug reports in the plugin's WordPress.org support forum since the new version was released."
+msgstr "新しいバージョンの公開後に、WordPress.org のサポートフォーラムに来た不具合の報告を数える。"
+
+#: includes/admin/class-admin-page.php:444
+msgid "Compare the code with the new version, and find where the theme, other plugins and mu-plugins use what it removes or changes."
+msgstr "新しいバージョンとコードを比べ、消えるか変わるものをテーマ、他のプラグイン、mu-plugins が使っている箇所を探す"
+
+#: includes/admin/class-admin-page.php:439
+msgid "Check theme template overrides against the new version's templates."
+msgstr "テーマによるテンプレート上書きを、新しいバージョンのテンプレートと比べる。"
+
+#: includes/admin/class-admin-page.php:433
+#: includes/admin/class-admin-page.php:436
+msgid "Evidence from this site"
+msgstr "このサイトからの証拠"
+
+#: includes/admin/class-admin-page.php:426
+msgid "Limit per day"
+msgstr "1日あたりの上限"
+
+#: includes/admin/class-admin-page.php:424
+msgid "Limit per run"
+msgstr "1回あたりの上限"
+
+#: includes/admin/class-admin-page.php:421
+msgid "Analyze new updates automatically with WP-Cron (uses your AI provider; may incur cost)."
+msgstr "新しい更新を WP-Cron で自動的に分析する (AI プロバイダーを使うため、料金がかかることがあります)。"
+
+#: includes/admin/class-admin-page.php:415
+#: includes/admin/class-admin-page.php:418
+msgid "Automatic analysis"
+msgstr "自動分析"
+
+#: includes/admin/class-admin-page.php:389
+msgid "Actions"
+msgstr "操作"
+
+#: includes/admin/class-admin-page.php:388
+#: includes/admin/class-admin-page.php:723
+msgid "Confidence"
+msgstr "確度"
+
+#: includes/admin/class-admin-page.php:387
+#: includes/admin/class-admin-page.php:716
+msgid "Recommended action"
+msgstr "推奨アクション"
+
+#: includes/admin/class-admin-page.php:386
+msgid "Risk"
+msgstr "リスク"
+
+#: includes/admin/class-admin-page.php:385
+msgid "Plugin"
+msgstr "プラグイン"
+
+#: includes/admin/class-admin-page.php:380
+msgid "There are no pending plugin updates."
+msgstr "更新待ちのプラグインはありません。"
+
+#. translators: %s: link to the Settings tab.
+#: includes/admin/class-admin-page.php:372
+msgid "Analyzing sends the plugin name, versions and changelog, and (if turned on) your active plugins, outdated template overrides, the code diff and forum report titles to the AI provider in Settings > Connectors. You can change what is sent in %s."
+msgstr "分析すると、プラグインの名前、バージョン、更新履歴と、(オンにしている場合) 有効なプラグイン、古くなったテンプレート上書き、コードの差分、フォーラムの報告のタイトルを、「設定 → コネクタ」の AI プロバイダーへ送ります。送る内容は %s で変えられます。"
+
+#: includes/admin/class-admin-page.php:363
+msgid "Analyze all"
+msgstr "すべて分析"
+
+#: includes/admin/class-admin-page.php:361
+msgid "Pending plugin updates"
+msgstr "更新待ちのプラグイン"
+
+#. translators: %d: number of plugins.
+#: includes/admin/class-admin-page.php:354
+msgid "%d result was analyzed before the theme, plugins, WordPress or PHP changed. Re-analyze it for an up-to-date score."
+msgid_plural "%d results were analyzed before the theme, plugins, WordPress or PHP changed. Re-analyze them for up-to-date scores."
+msgstr[0] "%d件は、分析のあとでテーマ、プラグイン、WordPress、PHP が変わっています。最新のスコアにするには再分析してください。"
+
+#: includes/admin/class-admin-page.php:343
+msgid "Settings > Connectors"
+msgstr "設定 → コネクタ"
+
+#: includes/admin/class-admin-page.php:341
+msgid "AI analysis is not available: no AI provider is configured. Rule-based scores are shown."
+msgstr "AI 分析は使えません (AI プロバイダーが未設定です)。ルールベースのスコアを表示しています。"
+
+#: includes/admin/class-admin-page.php:336
+msgid "Scores are triage hints, not predictions. They do not guarantee that an update is safe. Always take a backup before updating."
+msgstr "スコアは優先順位づけのための参考情報で、予測ではありません。更新の安全を保証するものではありません。更新の前には必ずバックアップを取ってください。"
+
+#: includes/admin/class-admin-page.php:302
+msgid "Monomi screens"
+msgstr "Monomi の画面"
+
+#: includes/admin/class-admin-page.php:292
+#: includes/admin/class-admin-page.php:373
+msgid "Settings"
+msgstr "設定"
+
+#: includes/admin/class-admin-page.php:291
+#: includes/admin/class-admin-page.php:458
+#: includes/admin/class-admin-page.php:788
+msgid "Template overrides"
+msgstr "テンプレート上書き"
+
+#: includes/admin/class-admin-page.php:290
+msgid "Updates"
+msgstr "更新"
+
+#: includes/admin/class-admin-page.php:287
+msgid "Sorry, you are not allowed to access this page."
+msgstr "このページにアクセスする権限がありません。"
+
+#. translators: %d: number of names.
+#: includes/admin/class-admin-page.php:275
+msgid "%d removed or changed name is used on this site."
+msgid_plural "%d removed or changed names are used on this site."
+msgstr[0] "消えるか変わる名前のうち%d件を、このサイトで使っています。"
+
+#. translators: %d: number of functions, classes, methods or constants.
+#: includes/admin/class-admin-page.php:270
+msgid "%d removed function or class is used by the theme, another plugin or a mu-plugin."
+msgid_plural "%d removed functions or classes are used by the theme, other plugins or mu-plugins."
+msgstr[0] "新しいバージョンで消える関数、クラスのうち%d件を、テーマ、他のプラグイン、mu-plugins が使っています。"
+
+#. translators: %d: number of forum topics.
+#: includes/admin/class-admin-page.php:251
+msgid "%d bug report in the forum since the release."
+msgid_plural "%d bug reports in the forum since the release."
+msgstr[0] "公開後、フォーラムに不具合の報告が%d件あります。"
+
+#. translators: %d: number of template files.
+#: includes/admin/class-admin-page.php:232
+msgid "%d overridden template changes."
+msgid_plural "%d overridden templates change."
+msgstr[0] "上書きしているテンプレート%d件の元が変わります。"
+
+#. translators: %d: number of template files.
+#: includes/admin/class-admin-page.php:228
+msgid "%d template override is already outdated."
+msgid_plural "%d template overrides are already outdated."
+msgstr[0] "テンプレート%d件がすでに古くなっています。"
+
+#. translators: %d: number of template files.
+#: includes/admin/class-admin-page.php:224
+msgid "%d template override becomes outdated."
+msgid_plural "%d template overrides become outdated."
+msgstr[0] "テンプレート%d件が古くなります。"
+
+#: includes/admin/class-admin-page.php:198
+msgid "Details"
+msgstr "詳細"
+
+#: includes/admin/class-admin-page.php:193 assets/admin.js:375
+msgid "Collecting evidence…"
+msgstr "証拠を集めています…"
+
+#: includes/admin/class-admin-page.php:189
+msgid "Security fix"
+msgstr "セキュリティ修正"
+
+#. translators: 1: level label, 2: score.
+#: includes/admin/class-admin-page.php:181
+msgid "Risk: %1$s (%2$d)"
+msgstr "リスク: %1$s (%2$d)"
+
+#. translators: %s: level label.
+#: includes/admin/class-admin-page.php:179
+msgid "Risk: %s"
+msgstr "リスク: %s"
+
+#: includes/admin/class-admin-page.php:171 includes/class-abilities.php:77
+msgid "Analyze update risk"
+msgstr "更新リスクを分析"
+
+#. Author URI of the plugin
+#: monomi.php
+msgid "https://github.com/mt8"
+msgstr "https://github.com/mt8"
+
+#. Author of the plugin
+#: monomi.php
+msgid "mt8"
+msgstr "mt8"
+
+#. Description of the plugin
+#: monomi.php
+msgid "Scores the risk (0–100) of applying pending plugin updates on this site, with reasons, so you can decide the order and whether to test first. Uses the AI provider you configured in Settings > Connectors when available; works without AI using rule-based scoring."
+msgstr "更新通知が出ているプラグインについて、このサイトで更新したときのリスクを0〜100のスコアと根拠で示し、更新の順番や検証の要否を判断しやすくします。「設定 → コネクタ」で設定した AI プロバイダーがあれば使い、なくてもルールベースのスコアで動きます。"
+
+#. Plugin Name of the plugin
+#: monomi.php includes/admin/class-admin-page.php:53
+#: includes/admin/class-admin-page.php:54
+#: includes/admin/class-admin-page.php:300
+msgid "Monomi"
+msgstr "Monomi"
