@@ -50,8 +50,8 @@ msgid "Plugins not in the built-in list are checked with a generic rule (<code>t
 msgstr "組み込みの一覧にないプラグインは、汎用の規則で確認します (テーマ内の <code>{plugin-slug}/</code> フォルダーにコピーされた <code>templates/</code> または <code>views/</code>。変更はチェックサムで検出します)。別の構成を指定するには <code>monomi_template_sources</code> フィルターを使ってください。"
 
 #. Found in faq paragraph.
-msgid "No. The diff is static: calls through variables (<code>call_user_func( $name )</code>, hook names built at run time, <code>$object-&gt;method()</code> on unknown types), CSS and JavaScript changes are not followed. Method calls on objects and REST routes are listed as \"possible\" uses without points."
-msgstr "いいえ。差分は静的な解析です。変数を通した呼び出し (<code>call_user_func( $name )</code>、実行時に組み立てるフック名、型の分からない <code>$object-&gt;method()</code>)、CSS と JavaScript の変更は追いません。オブジェクトのメソッド呼び出しと REST ルートは、点数なしの「可能性あり」の使用箇所として一覧に出します。"
+msgid "No. The diff is static: calls through variables (<code>call_user_func( $name )</code>, hook names built at run time, <code>$object-&gt;method()</code> on unknown types), CSS and JavaScript changes are not followed. Method calls on objects and REST routes are listed as \"possible\" uses without points; while any remain, the 5-point no-use discount is not given."
+msgstr "いいえ。差分は静的な解析です。変数を通した呼び出し (<code>call_user_func( $name )</code>、実行時に組み立てるフック名、型の分からない <code>$object-&gt;method()</code>)、CSS と JavaScript の変更は追いません。オブジェクトのメソッド呼び出しと REST ルートは、点数なしの「可能性あり」の使用箇所として一覧に出します。これが残っている間は、使用箇所なしの5点の割引は行いません。"
 
 #. Found in faq paragraph.
 msgid "It downloads the zip of the new version, only from downloads.wordpress.org and only for plugins hosted on WordPress.org. The zip is never extracted, executed or installed: Monomi reads its PHP files and <code>block.json</code> as text in memory, checks each file against the WordPress.org checksums, and deletes the temporary file as soon as it has been read (leftovers are removed by the daily cleanup and on uninstall). It runs only when you start an analysis yourself, never in the automatic analysis, and can be turned off in Tools &gt; Monomi."
@@ -138,8 +138,8 @@ msgid "Collecting evidence runs as a short job: on the Tools page it continues w
 msgstr "証拠の収集は短いジョブとして動きます。「ツール」のページでは開いている間に進み、それ以外は WP-Cron が続きを進め、WP-CLI では最後まで実行します。"
 
 #. Found in description paragraph.
-msgid "Points add up within each kind of reason — the size of the update (version change, skipped releases, \"Tested up to\", release age), this site (plugins that depend on it, add-ons, plugin type), template overrides, the code diff and the support forum — and the kinds are combined so that each one closes part of the distance left to 100: score = 100 × (1 − Π(1 − kind / 100)). An update with more kinds of reasons scores higher, but large updates no longer all end at 100. A code diff that finds no use takes 5 points off after combining. Levels: low 0–29, medium 30–59, high 60–100."
-msgstr "点数は根拠の種類ごとに足し合わせます。種類は、更新の大きさ (バージョンの変化、飛ばすリリース、「Tested up to」、公開からの日数)、このサイト (依存しているプラグイン、アドオン、プラグインの種類)、テンプレート上書き、コードの差分、サポートフォーラムです。種類どうしは、それぞれが100までの残りの一部を埋めるように合成します: score = 100 × (1 − Π(1 − kind / 100))。根拠の種類が多い更新ほどスコアは高くなりますが、大きな更新がすべて100になることはありません。コードの差分で使用箇所が見つからなかった場合は、合成後に5点を引きます。レベル: 低 0〜29、中 30〜59、高 60〜100。"
+msgid "Points add up within each kind of reason — the size of the update (version change, skipped releases, \"Tested up to\", release age), this site (plugins that depend on it, add-ons, plugin type), template overrides, the code diff and the support forum — and the kinds are combined so that each one closes part of the distance left to 100: score = 100 × (1 − Π(1 − kind / 100)). An update with more kinds of reasons scores higher, but large updates no longer all end at 100. A code diff that finds no use, verified or possible, takes 5 points off after combining. An upgrade notice that describes a breaking change, an incompatibility, a migration, or a manual or database update adds 12 points to the size of the update. Levels: low 0–29, medium 30–59, high 60–100."
+msgstr "点数は根拠の種類ごとに足し合わせます。種類は、更新の大きさ (バージョンの変化、飛ばすリリース、「Tested up to」、公開からの日数)、このサイト (依存しているプラグイン、アドオン、プラグインの種類)、テンプレート上書き、コードの差分、サポートフォーラムです。種類どうしは、それぞれが100までの残りの一部を埋めるように合成します: score = 100 × (1 − Π(1 − kind / 100))。根拠の種類が多い更新ほどスコアは高くなりますが、大きな更新がすべて100になることはありません。コードの差分で、確認済みのものも「可能性あり」のものも使用箇所が見つからなかった場合は、合成後に5点を引きます。アップグレード通知に、互換性を壊す変更、非互換、移行、または手動やデータベースの更新が書かれている場合は、更新の大きさに12点を加えます。レベル: 低 0〜29、中 30〜59、高 60〜100。"
 
 #. Found in description paragraph.
 msgid "If you configured an AI provider in <strong>Settings &gt; Connectors</strong> (WordPress 7.0+), Monomi asks it to read the changelog for the version range and correct the score (−20 to +30). The correction is a share of the room left: +30 moves the score 30% of the way to 100 and −20 moves it 30% of the way to 0, so a high score is never pushed to 100. Without an AI provider, Monomi still works with rule-based scores only. Monomi has no API key settings of its own."
@@ -150,8 +150,8 @@ msgid "Monomi also reads the plugin's WordPress.org support forum (its public RS
 msgstr "Monomi は、そのプラグインの WordPress.org サポートフォーラムも読みます (公開 RSS フィード。送るのはプラグインのスラッグだけです)。新しいバージョンの公開後に、更新後の不具合の報告らしい新しいトピック (「fatal error」「broke」「after the update」「conflict」「stopped working」「rollback」… や新しいバージョン番号を含むもの) を数え、公開前と公開後の1日あたりのトピック数を比べ、サイトで有効な他のプラグインやテーマの名前を挙げている報告に印を付けます。公開後の不具合の報告は、そのフォーラムの普段の量と比べます。フォーラムのトピックの約30%は不具合の報告に見えるので、WooCommerce のように活発なフォーラムでは、どのリリースのあとにも数件はあります。普段の件数 (フォーラムの2か月分のスレッド数から算出) に標準偏差1つ分を足した数を超えた報告は1件につき3点を加えます。ただし2件目より前には加えません (最大15点)。普段と同じくらいなら加えません。1日あたりのトピック数が公開前の2.5倍に増えると5点、自分のサイトのプラグインやテーマの名前を挙げた報告は1件につき5点 (最大10点) を加えます。フォーラムから加わるのは最大25点です。静かなフォーラムでも点は引きません。フォーラムを読めない場合、公開から48時間たっていない場合、静かなフォーラムに報告が1件だけの場合は、点を加えず、代わりに確度を最大でも「中」に下げます。フィードには最新の30件のトピックしかなく、ページ送りもできないため、Monomi は見たトピックの日付と分類を60日間保存し、途切れなく見ている期間だけを比べます。フィードを読むのは1つのプラグインにつき6時間に1回までです。保存している報告がそれより古い場合は、次の分析 (または <code>wp monomi forum</code>、有効にしている場合は自動分析) で読み直し、AI を呼ばずにルールスコアを更新します。読むのは wordpress.org の英語のフォーラムだけです。各言語のフォーラムでは、プラグインごとのフィードが空のためです。"
 
 #. Found in description paragraph.
-msgid "When you run an analysis yourself (the \"Analyze\" button, WP-CLI or the Abilities API — never in the automatic analysis), Monomi also compares the code of the installed version with the new version. It downloads the new version's zip from WordPress.org, checks every file against the WordPress.org checksums, and reads the PHP files and <code>block.json</code> as text, without extracting, executing or installing anything. It lists the public functions, classes, methods, constants, hooks, shortcodes, blocks, script/style handles and REST routes that the new version removes, the functions that now require more arguments, and the ones newly marked as deprecated. Then it looks for them in the active theme (and its parent), the other active plugins and the mu-plugins, and for removed blocks and shortcodes in published posts. Each use is shown with the component, the file and the line. Hooks the plugin stops firing but WordPress core or another active plugin still fires are not counted as removed. Uses of removed code add up to 60 points; a finished diff that finds no use lowers the score by 5. The diff is cached per version pair, and the zip is deleted as soon as it has been read."
-msgstr "分析を自分で実行したとき (「更新を分析」ボタン、WP-CLI、Abilities API。自動分析では行いません)、Monomi はインストール済みのバージョンと新しいバージョンのコードも比べます。新しいバージョンの zip を WordPress.org からダウンロードし、すべてのファイルを WordPress.org のチェックサムと照合して、PHP ファイルと <code>block.json</code> をテキストとして読みます。展開、実行、インストールはいずれも行いません。新しいバージョンで削除される公開の関数、クラス、メソッド、定数、フック、ショートコード、ブロック、スクリプト / スタイルのハンドル、REST ルートと、必須の引数が増える関数、新たに非推奨になったものを一覧にします。次に、それらを有効なテーマ (と親テーマ)、他の有効なプラグイン、mu-plugins の中から探し、削除されるブロックとショートコードは公開済みの投稿からも探します。使用箇所はそれぞれ、部品、ファイル、行とともに表示します。プラグインが発火しなくなっても WordPress コアや他の有効なプラグインが発火し続けるフックは、削除として数えません。削除されるコードの使用箇所は最大60点を加えます。差分を最後まで調べて使用箇所が見つからなかった場合は、スコアを5点下げます。差分はバージョンの組み合わせごとにキャッシュし、zip は読み終えたらすぐに削除します。"
+msgid "When you run an analysis yourself (the \"Analyze\" button, WP-CLI or the Abilities API — never in the automatic analysis), Monomi also compares the code of the installed version with the new version. It downloads the new version's zip from WordPress.org, checks every file against the WordPress.org checksums, and reads the PHP files and <code>block.json</code> as text, without extracting, executing or installing anything. It lists the public functions, classes, methods, constants, hooks, shortcodes, blocks, script/style handles and REST routes that the new version removes, the functions that now require more arguments, and the ones newly marked as deprecated. Then it looks for them in the active theme (and its parent), the other active plugins and the mu-plugins, and for removed blocks and shortcodes in published posts. Each use is shown with the component, the file and the line. Hooks the plugin stops firing but WordPress core or another active plugin still fires are not counted as removed. Uses of removed code add up to 60 points; a finished diff that finds no use, verified or possible, lowers the score by 5. The diff is cached per version pair, and the zip is deleted as soon as it has been read."
+msgstr "分析を自分で実行したとき (「更新を分析」ボタン、WP-CLI、Abilities API。自動分析では行いません)、Monomi はインストール済みのバージョンと新しいバージョンのコードも比べます。新しいバージョンの zip を WordPress.org からダウンロードし、すべてのファイルを WordPress.org のチェックサムと照合して、PHP ファイルと <code>block.json</code> をテキストとして読みます。展開、実行、インストールはいずれも行いません。新しいバージョンで削除される公開の関数、クラス、メソッド、定数、フック、ショートコード、ブロック、スクリプト / スタイルのハンドル、REST ルートと、必須の引数が増える関数、新たに非推奨になったものを一覧にします。次に、それらを有効なテーマ (と親テーマ)、他の有効なプラグイン、mu-plugins の中から探し、削除されるブロックとショートコードは公開済みの投稿からも探します。使用箇所はそれぞれ、部品、ファイル、行とともに表示します。プラグインが発火しなくなっても WordPress コアや他の有効なプラグインが発火し続けるフックは、削除として数えません。削除されるコードの使用箇所は最大60点を加えます。差分を最後まで調べて、確認済みのものも「可能性あり」のものも使用箇所が見つからなかった場合は、スコアを5点下げます。差分はバージョンの組み合わせごとにキャッシュし、zip は読み終えたらすぐに削除します。"
 
 #. Found in description paragraph.
 msgid "Monomi also looks at how the update combines with your theme. When the active theme (or its parent) overrides plugin templates — WooCommerce (<code>woocommerce/</code>), The Events Calendar (<code>tribe/events/v2/</code>), LearnPress (<code>learnpress/</code>), or any plugin's <code>templates/</code> or <code>views/</code> copied to a <code>{plugin-slug}/</code> folder in the theme — Monomi compares the theme's copies with the installed templates and with the templates of the new version, the same way WooCommerce's status screen compares <code>@version</code> tags. Overrides that the update makes outdated, overrides that are already outdated, and overridden templates that are rewritten or removed add to the score. Templates are only read, never executed."
@@ -178,8 +178,12 @@ msgid "Abilities API: <code>monomi/get-scores</code>, <code>monomi/analyze</code
 msgstr "Abilities API: <code>monomi/get-scores</code>、<code>monomi/analyze</code>、<code>monomi/get-job</code>、<code>monomi/get-template-overrides</code> (AI エージェントや MCP クライアントから使えます)。"
 
 #. Found in description list item.
-msgid "REST API: <code>GET /wp-json/monomi/v1/scores</code>, <code>POST /wp-json/monomi/v1/analyze</code> (<code>deep</code> to collect evidence, on by default; <code>skip</code> to leave out <code>templates</code>, <code>code</code> or <code>forum</code>), <code>GET /wp-json/monomi/v1/jobs/{id}</code>, <code>POST /wp-json/monomi/v1/jobs/{id}/run</code>, <code>GET /wp-json/monomi/v1/templates</code> (all require the <code>update_plugins</code> capability)."
-msgstr "REST API: <code>GET /wp-json/monomi/v1/scores</code>、<code>POST /wp-json/monomi/v1/analyze</code> (<code>deep</code> で証拠を収集。初期値はオン。<code>skip</code> で <code>templates</code>、<code>code</code>、<code>forum</code> を除外)、<code>GET /wp-json/monomi/v1/jobs/{id}</code>、<code>POST /wp-json/monomi/v1/jobs/{id}/run</code>、<code>GET /wp-json/monomi/v1/templates</code> (いずれも <code>update_plugins</code> 権限が必要)。"
+msgid "MainWP: on a site that runs the MainWP Child plugin, the connected MainWP Dashboard can read the same summary with its sync and start an analysis. Monomi only answers: it adds nothing to the Dashboard's screens. It answers only requests that MainWP Child has authenticated, and opens no endpoint of its own for this."
+msgstr "MainWP: MainWP Child プラグインが動いているサイトでは、接続済みの MainWP Dashboard が同期のときに同じ要約を読み取り、分析を開始できます。Monomi は応答するだけで、Dashboard の画面には何も追加しません。応答するのは MainWP Child が認証した要求だけで、このための独自のエンドポイントは設けません。"
+
+#. Found in description list item.
+msgid "REST API: <code>GET /wp-json/monomi/v1/scores</code>, <code>POST /wp-json/monomi/v1/analyze</code> (<code>deep</code> to collect evidence, on by default; <code>skip</code> to leave out <code>templates</code>, <code>code</code> or <code>forum</code>), <code>GET /wp-json/monomi/v1/jobs/{id}</code>, <code>POST /wp-json/monomi/v1/jobs/{id}/run</code>, <code>GET /wp-json/monomi/v1/templates</code>, <code>GET /wp-json/monomi/v1/summary</code> (one short row per pending update, without evidence, for tools that manage many sites) (all require the <code>update_plugins</code> capability)."
+msgstr "REST API: <code>GET /wp-json/monomi/v1/scores</code>、<code>POST /wp-json/monomi/v1/analyze</code> (<code>deep</code> で証拠を収集。初期値はオン。<code>skip</code> で <code>templates</code>、<code>code</code>、<code>forum</code> を除外)、<code>GET /wp-json/monomi/v1/jobs/{id}</code>、<code>POST /wp-json/monomi/v1/jobs/{id}/run</code>、<code>GET /wp-json/monomi/v1/templates</code>、<code>GET /wp-json/monomi/v1/summary</code> (更新待ちの更新1件につき短い1行。証拠は含みません。多数のサイトを管理するツール向け) (いずれも <code>update_plugins</code> 権限が必要)。"
 
 #. Found in description list item.
 msgid "Tools &gt; Monomi: the full list sorted by score, details (with \"Template overrides\", \"Code diff and usages\" and \"Support forum\" sections), re-analysis and settings, and a \"Template overrides\" tab that lists the active theme's overrides even without pending updates."
@@ -220,6 +224,31 @@ msgstr "表示される場所"
 #. Found in description header.
 msgid "How the score is built"
 msgstr "スコアの算出方法"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: a summary of the scores for tools that manage many sites: one short row per pending update (versions, score, level, recommendation, main reasons), without evidence. <code>GET /wp-json/monomi/v1/summary</code>."
+msgstr "新機能: 多数のサイトを管理するツール向けの、スコアの要約。更新待ちの更新1件につき短い1行 (バージョン、スコア、レベル、推奨、主な根拠) で、証拠は含みません。<code>GET /wp-json/monomi/v1/summary</code>。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: on sites that run MainWP Child, the connected MainWP Dashboard can read this summary with its sync and start an analysis. Nothing changes on sites without MainWP Child. To turn it off on a site, return false from the <code>monomi_remote_enabled</code> filter."
+msgstr "新機能: MainWP Child が動いているサイトでは、接続済みの MainWP Dashboard が同期のときにこの要約を読み取り、分析を開始できます。MainWP Child のないサイトでは何も変わりません。サイトで無効にするには、<code>monomi_remote_enabled</code> フィルターで false を返してください。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "New: an upgrade notice that describes a breaking change, an incompatibility, a migration, or a manual or database update adds 12 points. A request to back up does not."
+msgstr "新機能: アップグレード通知に、互換性を壊す変更、非互換、移行、または手動やデータベースの更新が書かれている場合、12点を加えます。バックアップを求めるだけの通知では加えません。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: the 5-point discount for a code diff that finds no use is no longer given while \"possible\" uses (object method calls, REST URLs) remain unverified. Stored results are re-scored."
+msgstr "変更: コードの差分で使用箇所が見つからなかった場合の5点の割引は、「可能性あり」の使用箇所 (オブジェクトのメソッド呼び出し、REST の URL) が未確認のまま残っている間は行いません。保存済みの結果は再計算されます。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Tested up to WordPress 7.2."
+msgstr "WordPress 7.2 で動作確認済み。"
 
 #. Found in changelog list item.
 #, gp-priority: low
