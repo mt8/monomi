@@ -1,6 +1,6 @@
 <?php
 /**
- * REST API: monomi/v1/scores (GET), monomi/v1/analyze (POST), monomi/v1/jobs/{id} (GET),
+ * REST API: monomi/v1/scores (GET), monomi/v1/summary (GET), monomi/v1/analyze (POST), monomi/v1/jobs/{id} (GET),
  * monomi/v1/jobs/{id}/run (POST), monomi/v1/templates (GET), monomi/v1/suggest/preview (POST),
  * monomi/v1/suggest (POST).
  *
@@ -30,6 +30,15 @@ class Rest_Controller {
 			array(
 				'methods'             => \WP_REST_Server::READABLE,
 				'callback'            => array( self::class, 'get_scores' ),
+				'permission_callback' => array( self::class, 'permission' ),
+			)
+		);
+		register_rest_route(
+			self::NAMESPACE_V1,
+			'/summary',
+			array(
+				'methods'             => \WP_REST_Server::READABLE,
+				'callback'            => array( self::class, 'get_summary' ),
 				'permission_callback' => array( self::class, 'permission' ),
 			)
 		);
@@ -177,6 +186,20 @@ class Rest_Controller {
 				'items'        => $analyzer->list_scores(),
 			)
 		);
+	}
+
+	/**
+	 * GET /summary: one short row per pending update, without evidence, in the format remote
+	 * management tools read (Remote\Summary).
+	 *
+	 * @return \WP_REST_Response|\WP_Error
+	 */
+	public static function get_summary() {
+		$summary = Remote\Handler::summary();
+		if ( isset( $summary['error'] ) ) {
+			return new \WP_Error( 'monomi_summary_failed', __( 'The scores could not be read.', 'monomi' ), array( 'status' => 500 ) );
+		}
+		return rest_ensure_response( $summary );
 	}
 
 	/**

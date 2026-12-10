@@ -98,6 +98,9 @@ class Plugin {
 		add_action( 'update_option_' . Store::OPTION_SETTINGS, array( self::class, 'sync_cron' ) );
 		add_action( 'add_option_' . Store::OPTION_SETTINGS, array( self::class, 'sync_cron' ) );
 
+		// Remote management tools. The hooks fire only where the tool's own plugin is active.
+		Remote\Mainwp_Child::register();
+
 		if ( is_admin() ) {
 			Admin\Admin_Page::register();
 			Admin\Plugin_Row::register();
