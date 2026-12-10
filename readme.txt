@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.1
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -42,9 +42,10 @@ Points add up within each kind of reason — the size of the update (version cha
 * Plugins screen: a badge in each update notice row.
 * Dashboard > Updates: a badge per plugin and an "analyze all" button.
 * Tools > Monomi: the full list sorted by score, details (with "Template overrides", "Code diff and usages" and "Support forum" sections), re-analysis and settings, and a "Template overrides" tab that lists the active theme's overrides even without pending updates.
-* REST API: `GET /wp-json/monomi/v1/scores`, `POST /wp-json/monomi/v1/analyze` (`deep` to collect evidence, on by default; `skip` to leave out `templates`, `code` or `forum`), `GET /wp-json/monomi/v1/jobs/{id}`, `POST /wp-json/monomi/v1/jobs/{id}/run`, `GET /wp-json/monomi/v1/templates` (all require the `update_plugins` capability).
+* REST API: `GET /wp-json/monomi/v1/scores`, `POST /wp-json/monomi/v1/analyze` (`deep` to collect evidence, on by default; `skip` to leave out `templates`, `code` or `forum`), `GET /wp-json/monomi/v1/jobs/{id}`, `POST /wp-json/monomi/v1/jobs/{id}/run`, `GET /wp-json/monomi/v1/templates`, `GET /wp-json/monomi/v1/summary` (one short row per pending update, without evidence, for tools that manage many sites) (all require the `update_plugins` capability).
 * WP-CLI: `wp monomi list`, `wp monomi analyze [<slug>] [--all] [--force] [--no-ai] [--no-deep] [--skip=templates,code,forum] [--format=json]`, `wp monomi diff <slug>` (the stored code diff and usages), `wp monomi forum <slug>` (the forum reports since the release), `wp monomi templates [--all]`, `wp monomi suggest <slug> [--usage=<n>]` (experimental: an AI fix suggestion for one usage), `wp monomi cleanup`.
 * Abilities API: `monomi/get-scores`, `monomi/analyze`, `monomi/get-job`, `monomi/get-template-overrides` (usable by AI agents and MCP clients).
+* MainWP: on a site that runs the MainWP Child plugin, the connected MainWP Dashboard can read the same summary with its sync and start an analysis. Monomi only answers: it adds nothing to the Dashboard's screens. It answers only requests that MainWP Child has authenticated, and opens no endpoint of its own for this.
 
 Collecting evidence runs as a short job: on the Tools page it continues while the page is open, WP-Cron continues it otherwise, and WP-CLI runs it to the end.
 
@@ -106,6 +107,10 @@ Only the public RSS feed of the plugin's English support forum on wordpress.org,
 Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the rule score after combining, with the points of each kind), `monomi_ai_adjustment` (the points the AI's correction moves the score), `monomi_level_thresholds`, `monomi_plugin_categories`, `monomi_recommendation` and `monomi_changelog_max_length` filters. `monomi_job_time_budget` sets the seconds one evidence job slice may use (default 20, at most half of `max_execution_time`).
 
 == Changelog ==
+
+= 1.2.0 =
+* New: a summary of the scores for tools that manage many sites: one short row per pending update (versions, score, level, recommendation, main reasons), without evidence. `GET /wp-json/monomi/v1/summary`.
+* New: on sites that run MainWP Child, the connected MainWP Dashboard can read this summary with its sync and start an analysis. Nothing changes on sites without MainWP Child. To turn it off on a site, return false from the `monomi_remote_enabled` filter.
 
 = 1.1.1 =
 * New: an upgrade notice that describes a breaking change, an incompatibility, a migration, or a manual or database update adds 12 points. A request to back up does not.

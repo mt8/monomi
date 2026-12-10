@@ -623,6 +623,10 @@ msgstr "WordPress %1$s 以上が必要ですが、このサイトは %2$s です
 msgid "The job was not found. It may have finished or expired."
 msgstr "ジョブが見つかりません。終了したか、期限切れになった可能性があります。"
 
+#: includes/class-rest-controller.php
+msgid "The scores could not be read."
+msgstr "スコアを読み取れませんでした。"
+
 #: includes/class-rest-controller.php:154
 msgid "Sorry, you are not allowed to do that."
 msgstr "この操作を行う権限がありません。"

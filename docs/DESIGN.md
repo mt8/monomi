@@ -162,7 +162,7 @@ The display shows "score, level, confidence, reasons (rule-based and AI-based ke
 | Updates screen (update-core.php) | A badge on each row, "Analyze update risk for all plugins" at the top |
 | Dedicated screen (Tools > Monomi) | List (by score), details of the reasons, re-analyze, settings. The details have three sections, "Template overrides", "Code diff and usages" and "Support forum" (each with status, time fetched, counts and items). Job progress is shown. A "Template overrides" tab that can be viewed even without pending updates |
 | Settings | Automatic analysis on/off, limits, scope of environment information sent to the AI (send the list of active plugins or not), code diff, forum and template check on/off, which evidence is sent to the AI, maximum zip size |
-| REST | `monomi/v1/scores` (GET), `monomi/v1/analyze` (POST), with the `update_plugins` capability. `deep` on `analyze` (whether to collect evidence), `monomi/v1/jobs/{id}` (GET status), `monomi/v1/jobs/{id}/run` (POST, advance one slice), `monomi/v1/templates` (GET override status) |
+| REST | `monomi/v1/scores` (GET), `monomi/v1/summary` (GET, the short rows of §6.1), `monomi/v1/analyze` (POST), with the `update_plugins` capability. `deep` on `analyze` (whether to collect evidence), `monomi/v1/jobs/{id}` (GET status), `monomi/v1/jobs/{id}/run` (POST, advance one slice), `monomi/v1/templates` (GET override status) |
 | WP-CLI | `wp monomi list` / `wp monomi analyze [<slug>] [--all] [--format=json]`, `analyze --deep / --no-deep / --skip=forum,code,templates`, `wp monomi diff <slug>`, `wp monomi templates`, `wp monomi forum <slug>`, `wp monomi cleanup` (deletes temporary files and the evidence cache) |
 | Abilities API | Registers `monomi/get-scores`, `monomi/analyze` (callable from AI agents and MCP). `deep` in the `analyze` input. When it does not finish, it returns `{job_id, status: "running"}` and the rest is fetched with `monomi/get-job`. Adds `monomi/get-template-overrides` |
 
@@ -171,6 +171,19 @@ Options that several requests change at the same time (results, jobs, the diff c
 The dedicated screen has three tabs: "Updates", "Template overrides" and "Settings". A row in the list shows only the plugin name and versions, the risk (level, score, security fix, and a short line for the strongest reason), the recommended action, the confidence and re-analyze; the reasons are folded under the row in "Reasons and evidence". The details are, in order: the score breakdown (score, rules, AI correction, time of analysis, and the points per kind of rule) → the AI's view (when it ran) → a card for each kind of reason ("Size of the update and this site", template, code, forum; each with the points it added and its findings, one "item: value" per line). The table of usages folds when it has more than 10 rows. "The environment changed after the analysis" is reported only as a count in one banner above the list, not on rows (the result's `stale` stays in REST and WP-CLI). Colors follow the WP admin notice colors, and the level is always also written as text. Opening the "Details" link from other screens (plugin list, updates screen) opens the details of that row.
 
 The capability is `update_plugins`. Every input has a nonce and capability check.
+
+### 6.1 Remote management tools
+
+Tools that manage many sites (MainWP and the like) read a short summary instead of the full results, and may start an analysis. The code is in `includes/remote/`, in two layers:
+
+- **Tool-neutral** (`Remote\Summary`, `Remote\Handler`): `Handler::summary()` returns `{format, monomi, ai_available, generated_at, items[]}`; an item is `{slug, name, from, to, status (none|partial|complete), stale}` and, once analyzed, `{score, level, confidence, urgent, recommendation, ai_status, analyzed_at, reasons[]}` (the AI's summary and the three rule signals with the most points, as text). Evidence stays on the site. `Handler::handle( $action, $args )` runs `scores` (`advance` continues running evidence jobs) or `analyze` (`slug`, `ai`, `force`) and returns `{summary, error}`. The handler checks no permission: its caller does. `format` is raised only when a reader of the older format would misread the newer one.
+- **Adapters**, one small class per tool, which authenticate in the tool's way and translate its request:
+  - `GET monomi/v1/summary` (REST, `update_plugins`): for any tool that can call the REST API, e.g. with an application password. `POST monomi/v1/analyze` starts an analysis the same way.
+  - `Remote\Mainwp_Child`: hooks MainWP Child's `mainwp_site_sync_others_data` (the summary is added to a sync when the Dashboard's extra data has `monomi`) and `mainwp_child_extra_execution` (`monomi_action=scores|analyze`). MainWP Child verifies the Dashboard's signature before it fires them; without MainWP Child they never fire. The answer carries the summary in `monomi` and a failure in `monomi_error`.
+
+A site can refuse a tool with the `monomi_remote_enabled` filter (`false`, per tool: `mainwp`); the adapter then adds nothing to the answer, as on a site without Monomi. The REST route keeps its capability check and is not affected. An action that fails with an exception is reported as a fixed text ("Analysis failed"), so that paths and internals do not leave the site; messages Monomi wrote for its users (e.g. "No pending update for this plugin.") are passed on.
+
+Only the two filter names are MainWP's; the keys (`monomi`, `monomi_action`, `monomi_error`) and the summary are the same for every tool. Another tool is added as another adapter class, without changing the summary.
 
 ## 7. Data storage
 
@@ -205,6 +218,10 @@ monomi/
 │   ├── class-rest-controller.php
 │   ├── class-abilities.php
 │   ├── class-cli.php
+│   ├── remote/                  # remote management tools (§6.1)
+│   │   ├── class-summary.php           # short rows, tool-neutral
+│   │   ├── class-handler.php           # summary / scores / analyze, tool-neutral
+│   │   └── class-mainwp-child.php      # adapter: MainWP Child's filters
 │   ├── evidence/
 │   │   ├── class-remote-fetcher.php    # source restrictions, checksums, single files, zip download
 │   │   ├── class-package-reader.php    # reads a zip without extracting it (ZipArchive / PclZip)
@@ -259,7 +276,7 @@ Effect of the evidence features on the review (details in §13.6):
 2. Evaluating theme and core updates (theme zips are available; §14.2)
 3. Recording update results (fatal errors after `upgrader_process_complete`)
 4. Holding back auto-updates (`auto_update_plugin` filter, opt-in)
-5. MainWP integration
+5. MainWP integration: the site's side is in 1.2.0 (§6.1)
 
 ## 12. Known limitations
 
