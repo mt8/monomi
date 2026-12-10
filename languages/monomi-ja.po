@@ -409,6 +409,10 @@ msgid "%d template overridden by the theme no longer exists in the new version; 
 msgid_plural "%d templates overridden by the theme no longer exist in the new version; the theme's copies may stop being used."
 msgstr[0] "テーマが上書きしているテンプレート%d件の元が新しいバージョンにありません。テーマ側のファイルが使われなくなる可能性があります。"
 
+#: includes/class-rule-scorer.php:619
+msgid "The upgrade notice describes a breaking change, an incompatibility, a migration, or a manual or database update."
+msgstr "アップグレード通知に、互換性を壊す変更、非互換、移行、または手動やデータベースの更新が書かれています。"
+
 #: includes/class-rule-scorer.php:681
 msgid "The support forum could not be read; reports after the release are unknown (lower confidence)."
 msgstr "サポートフォーラムを読めなかったため、公開後の報告は分かりません (確度を下げます)。"
@@ -623,9 +627,9 @@ msgstr "WordPress %1$s 以上が必要ですが、このサイトは %2$s です
 msgid "The job was not found. It may have finished or expired."
 msgstr "ジョブが見つかりません。終了したか、期限切れになった可能性があります。"
 
-#: includes/class-rest-controller.php
+#: includes/class-rest-controller.php:200
 msgid "The scores could not be read."
-msgstr "スコアを読み取れませんでした。"
+msgstr "スコアを読めませんでした。"
 
 #: includes/class-rest-controller.php:154
 msgid "Sorry, you are not allowed to do that."
