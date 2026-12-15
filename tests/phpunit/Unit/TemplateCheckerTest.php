@@ -8,6 +8,7 @@
 use PHPUnit\Framework\TestCase;
 use MT8\Monomi\Evidence\Remote_Fetcher;
 use MT8\Monomi\Evidence\Template_Checker;
+use MT8\Monomi\Evidence\Template_Inferrer;
 use MT8\Monomi\Evidence\Template_Sources;
 
 /**
@@ -258,6 +259,69 @@ class TemplateCheckerTest extends TestCase {
 		$checker->resolve_new( 'monomi-fixture-generic', '2.0.0', $items, 0, 0 );
 		$this->assertSame( Template_Checker::SOURCE_CHANGED, $items[0]['status'] );
 		$this->assertSame( array( 'checksums:monomi-fixture-generic@2.0.0' ), $fetcher->requests, 'Generic templates are judged by sha256 only.' );
+	}
+
+	public function test_infers_overrides_in_a_directory_named_after_the_plugin_and_at_the_theme_root() {
+		$checker = new Template_Checker( new Monomi_Memory_Fetcher() );
+		$items   = $this->by_path(
+			$checker->scan(
+				'wp-search-with-algolia',
+				$this->fixtures . '/plugins/monomi-fixture-algolia',
+				array( 'child' => $this->fixtures . '/themes/monomi-fixture-search' )
+			)
+		);
+
+		$this->assertSame( array( 'algolia/autocomplete.php', 'instantsearch.php' ), array_keys( $items ), 'Not the theme\'s own search/autocomplete.php, inc/helpers.php or index.php.' );
+
+		$auto = $items['algolia/autocomplete.php'];
+		$this->assertSame( 'templates/autocomplete.php', $auto['source'] );
+		$this->assertTrue( $auto['inferred'] );
+		$this->assertTrue( $auto['generic'] );
+		$this->assertTrue( $auto['versioned'], 'The plugin\'s original has an @version tag.' );
+		$this->assertSame( '2.0.0', $auto['override_version'] );
+		$this->assertSame( '2.5.3', $auto['current_version'] );
+		$this->assertSame( Template_Checker::ALREADY_OUTDATED, $auto['status'] );
+
+		$this->assertSame( 'templates/instantsearch.php', $items['instantsearch.php']['source'], 'At the theme root, matched by the docblock.' );
+		$this->assertSame( Template_Checker::OK, $items['instantsearch.php']['status'] );
+
+		// The new version is compared through the plugin's path, like a known layout.
+		$new           = "<?php\n/**\n * @version 2.6.0\n */\n";
+		$fetcher       = new Monomi_Memory_Fetcher();
+		$fetcher->files = array( 'templates/instantsearch.php' => $new );
+		$fetcher->sums = array(
+			'source' => 'https://plugins.svn.wordpress.org/wp-search-with-algolia/tags/2.6.0/',
+			'files'  => array(
+				'templates/autocomplete.php'  => hash_file( 'sha256', $this->fixtures . '/plugins/monomi-fixture-algolia/templates/autocomplete.php' ),
+				'templates/instantsearch.php' => hash( 'sha256', $new ),
+			),
+		);
+		$list = array_values( $items );
+		( new Template_Checker( $fetcher ) )->resolve_new( 'wp-search-with-algolia', '2.6.0', $list, 0, 0 );
+		$list = $this->by_path( $list );
+		$this->assertSame( Template_Checker::OUTDATED_AFTER_UPDATE, $list['instantsearch.php']['status'] );
+		$this->assertSame( Template_Checker::ALREADY_OUTDATED, $list['algolia/autocomplete.php']['status'] );
+	}
+
+	public function test_no_inference_for_known_layouts() {
+		$checker = new Template_Checker( new Monomi_Memory_Fetcher() );
+		foreach ( $checker->scan( 'monomi-fixture-shop', $this->plugin, $this->themes ) as $item ) {
+			$this->assertFalse( $item['inferred'] );
+		}
+	}
+
+	public function test_inferrer_names_and_contents() {
+		$names = Template_Inferrer::names( 'wp-search-with-algolia', $this->fixtures . '/plugins/monomi-fixture-algolia' );
+		$this->assertTrue( $names['algolia'], 'The root PHP file names the plugin.' );
+		$this->assertTrue( $names['wp-search-with-algolia'] );
+		$this->assertFalse( $names['search'], 'A word of the slug alone is weak.' );
+		$this->assertArrayNotHasKey( 'wp', $names );
+		$this->assertArrayNotHasKey( 'with', $names );
+
+		$a = "<?php\n\$one = 1;\n\$two = 2;\n\$three = 3;\n\$four = 4;\n\$five = 5;\n\$six = 6;\n";
+		$this->assertTrue( Template_Inferrer::same_contents( $a, $a . "echo 'added';\n" ) );
+		$this->assertFalse( Template_Inferrer::same_contents( $a, "<?php\necho 'other';\n" ) );
+		$this->assertFalse( Template_Inferrer::same_contents( "<?php\n/**\n * @version 1.0\n */", "<?php\n/**\n * @version 1.0\n */" ), 'A docblock with only @version says nothing.' );
 	}
 
 	public function test_symlink_out_of_theme_is_ignored() {

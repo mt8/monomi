@@ -167,7 +167,7 @@ class Abilities {
 			'monomi/get-template-overrides',
 			array(
 				'label'               => __( 'Get template overrides', 'monomi' ),
-				'description'         => __( 'Lists the active theme\'s overrides of plugin templates (WooCommerce, The Events Calendar, LearnPress and generic ones) and whether they are already outdated. Local only; makes no external requests.', 'monomi' ),
+				'description'         => __( 'Lists the active theme\'s overrides of plugin templates (WooCommerce, The Events Calendar, LearnPress, and other plugins\' templates found in the theme by folder name or contents) and whether they are already outdated. Local only; makes no external requests.', 'monomi' ),
 				'category'            => self::CATEGORY,
 				'output_schema'       => array(
 					'type'       => 'object',

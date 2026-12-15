@@ -75,12 +75,21 @@ class Template_Checker {
 	private $fetcher;
 
 	/**
+	 * Inferrer for plugins with no known layout.
+	 *
+	 * @var Template_Inferrer
+	 */
+	private $inferrer;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Remote_Fetcher $fetcher Fetcher.
+	 * @param Remote_Fetcher         $fetcher  Fetcher.
+	 * @param Template_Inferrer|null $inferrer Inferrer (default: a new one).
 	 */
-	public function __construct( Remote_Fetcher $fetcher ) {
-		$this->fetcher = $fetcher;
+	public function __construct( Remote_Fetcher $fetcher, $inferrer = null ) {
+		$this->fetcher  = $fetcher;
+		$this->inferrer = $inferrer instanceof Template_Inferrer ? $inferrer : new Template_Inferrer();
 	}
 
 	/**
@@ -100,6 +109,10 @@ class Template_Checker {
 
 	/**
 	 * Finds the theme overrides of a plugin's templates. Local only (no network).
+	 *
+	 * Plugins with no known layout are also matched file by file (Template_Inferrer):
+	 * their overrides carry `inferred` true, and `versioned` when the plugin's original
+	 * has an `@version` tag.
 	 *
 	 * @param string                $slug       Plugin slug.
 	 * @param string                $plugin_dir Absolute plugin directory.
@@ -124,7 +137,12 @@ class Template_Checker {
 			return $items;
 		}
 
-		foreach ( Template_Sources::for_plugin( $slug, $plugin_dir ) as $def ) {
+		$defs  = Template_Sources::for_plugin( $slug, $plugin_dir );
+		$known = false;
+		foreach ( $defs as $def ) {
+			$known = $known || empty( $def['generic'] );
+		}
+		foreach ( $defs as $def ) {
 			$source_dir = $plugin_dir . '/' . $def['source'];
 			if ( ! is_dir( $source_dir ) ) {
 				continue;
@@ -142,6 +160,7 @@ class Template_Checker {
 					'source'           => $def['source'] . $relative,
 					'versioned'        => $def['versioned'] && '' !== $current,
 					'generic'          => ! empty( $def['generic'] ),
+					'inferred'         => false,
 					'critical'         => self::is_critical( $relative, $def['critical'] ),
 					'override_version' => $def['versioned'] ? self::file_version( self::read_header( $found['file'] ) ) : '',
 					'current_version'  => $current,
@@ -153,8 +172,40 @@ class Template_Checker {
 				$item['status'] = self::classify( $item );
 				$items[]        = $item;
 				if ( count( $items ) >= self::MAX_ITEMS ) {
-					break 2;
+					return $items;
 				}
+			}
+		}
+		if ( $known ) {
+			return $items;
+		}
+
+		$real_plugin = realpath( $plugin_dir );
+		if ( ! $real_plugin ) {
+			return $items;
+		}
+		foreach ( $this->inferrer->infer( $slug, $real_plugin, $themes, array_column( $items, 'path' ) ) as $match ) {
+			$current        = self::file_version( self::read_header( $match['source_file'] ) );
+			$versioned      = '' !== $current;
+			$item           = array(
+				'path'             => $match['path'],
+				'theme'            => $match['role'],
+				'source'           => $match['source'],
+				'versioned'        => $versioned,
+				'generic'          => true,
+				'inferred'         => true,
+				'critical'         => false,
+				'override_version' => $versioned ? self::file_version( self::read_header( $match['file'] ) ) : '',
+				'current_version'  => $current,
+				'current_sha256'   => (string) hash_file( 'sha256', $match['source_file'] ),
+				'override_sha256'  => (string) hash_file( 'sha256', $match['file'] ),
+				'new_state'        => null,
+				'new_version'      => '',
+			);
+			$item['status'] = self::classify( $item );
+			$items[]        = $item;
+			if ( count( $items ) >= self::MAX_ITEMS ) {
+				break;
 			}
 		}
 		return $items;

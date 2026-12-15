@@ -340,6 +340,7 @@ analyze(slug, deep=true)
 | The Events Calendar | `src/views/v2/` | `tribe/events/v2/` | `@version` |
 | LearnPress | `templates/` | `learnpress/` | `@version` |
 | Generic (anything else) | `templates/`, `views/` | Files in `{slug}/` at the theme root with the same relative path as the original | None → judged by whether the sha256 changes |
+| Inferred (anything else, in addition to the generic rule) | Any template file below the plugin root (except `vendor/`, `node_modules/`, `tests/`, `languages/`) | A theme file whose trailing path matches it, kept only when the theme directory is named after the plugin (slug, plugin directory, or a PHP file at the plugin root such as `algolia.php` → `algolia/`; a word of the slug needs two matching segments), or when the contents match (same header docblock apart from `@version`, or ≥ 60% of lines shared). Files at the theme root (where e.g. WP Search with Algolia also looks) need the contents to match; `index.php`, `functions.php` and other theme files are never matched there (`Template_Inferrer`) | `@version` when the plugin's original has one, otherwise sha256 |
 
 Plugins without `@version` (Easy Digital Downloads, bbPress, BuddyPress, etc.; §14.4) are handled generically, and the most that can be said is "the original template is rewritten by this update".
 
