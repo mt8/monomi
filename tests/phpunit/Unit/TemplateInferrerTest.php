@@ -368,6 +368,9 @@ class TemplateInferrerTest extends TestCase {
 		);
 		$theme  = $this->tree( 'theme', array( 'acme/part.php' => '<?php // Theme.' ) );
 		file_put_contents( $this->root . '/secret.php', '<?php // Outside.' );
+		if ( function_exists( 'symlink' ) ) {
+			symlink( $this->root . '/secret.php', $plugin . '/linked.php' );
+		}
 		$themes = array( 'child' => $theme );
 		$this->infer( 'acme', $plugin, $themes );
 
@@ -379,12 +382,111 @@ class TemplateInferrerTest extends TestCase {
 				array( 'child', 'acme/part.php', 'templates/part.php' ),
 				array( 'child', 'acme/part.php', '../secret.php' ),
 				array( 'child', '../secret.php', 'templates/part.php' ),
+				array( 'child', 'acme/../acme/part.php', 'templates/part.php' ),
+				array( 'child', 'acme//part.php', 'templates/part.php' ),
+				array( 'child', 'acme/part.php', 'templates/./part.php' ),
+				array( 'child', 'acme/part.php', 'linked.php' ),
+				array( 'child', 'acme', 'templates/part.php' ),
 				array( 'other', 'acme/part.php', 'templates/part.php' ),
 				array( 'child', 'acme/part.php' ),
+				array( 'child', array( 'acme/part.php' ), 'templates/part.php' ),
+				array( 'child', 'acme/part.php', 123 ),
+				array(
+					'role'   => 'child',
+					'path'   => 'acme/part.php',
+					'source' => 'templates/part.php',
+				),
 				'not a row',
 			);
 		}
 		$this->assertSame( array( 'acme/part.php' => 'templates/part.php' ), $this->paths( $this->infer( 'acme', $plugin, $themes ) ) );
+	}
+
+	public function test_symlink_out_of_the_plugin_is_not_an_original() {
+		if ( ! function_exists( 'symlink' ) ) {
+			$this->markTestSkipped( 'No symlinks.' );
+		}
+		$plugin = $this->tree(
+			'acme',
+			array(
+				'acme.php'           => '<?php // Plugin.',
+				'templates/keep.php' => $this->template( 'keep' ),
+			)
+		);
+		file_put_contents( $this->root . '/outside.php', $this->template( 'outside' ) );
+		symlink( $this->root . '/outside.php', $plugin . '/templates/linked.php' );
+		$theme = $this->tree(
+			'theme',
+			array(
+				// By the folder name and by the contents: neither makes the linked file an original.
+				'acme/linked.php'  => '<?php // Theme.',
+				'parts/linked.php' => $this->template( 'outside' ),
+				'acme/keep.php'    => '<?php // Theme.',
+			)
+		);
+		$this->assertSame(
+			array( 'acme/keep.php' => 'templates/keep.php' ),
+			$this->paths( $this->infer( 'acme', $plugin, array( 'child' => $theme ) ) )
+		);
+	}
+
+	public function test_symlink_at_the_theme_root_is_not_matched_by_contents() {
+		if ( ! function_exists( 'symlink' ) ) {
+			$this->markTestSkipped( 'No symlinks.' );
+		}
+		$plugin = $this->tree(
+			'acme',
+			array(
+				'acme.php'            => '<?php // Plugin.',
+				'templates/promo.php' => $this->template( 'promo' ),
+			)
+		);
+		$theme  = $this->tree( 'theme', array( 'style.css' => '' ) );
+		file_put_contents( $this->root . '/outside.php', $this->template( 'promo' ) );
+		symlink( $this->root . '/outside.php', $theme . '/promo.php' );
+		$this->assertSame( array(), $this->infer( 'acme', $plugin, array( 'child' => $theme ) ) );
+	}
+
+	public function test_invalid_cached_theme_directories_are_walked_again() {
+		$plugin = $this->tree(
+			'acme',
+			array(
+				'acme.php'           => '<?php // Plugin.',
+				'templates/part.php' => $this->template( 'part' ),
+			)
+		);
+		$theme  = $this->tree( 'theme', array( 'acme/part.php' => '<?php // Theme.' ) );
+		$themes = array( 'child' => $theme );
+		$first  = $this->infer( 'acme', $plugin, $themes );
+		$key    = Template_Inferrer::THEME_PREFIX . md5( $theme );
+		$good   = $GLOBALS['monomi_test_transients'][ $key ];
+		$this->assertSame( array( '', 'acme/' ), array_keys( $good ) );
+
+		foreach ( array( array( '../' => filemtime( $this->root ) ), array( '' => (string) $good[''] ), array( '' => true ), 'text', array() ) as $bad ) {
+			$GLOBALS['monomi_test_transients'][ $key ] = $bad;
+			$this->assertSame( $first, $this->infer( 'acme', $plugin, $themes ) );
+			$this->assertSame( $good, $GLOBALS['monomi_test_transients'][ $key ], 'Written again from the disk.' );
+		}
+	}
+
+	public function test_content_comparisons_for_one_plugin_are_limited() {
+		$build = function ( $name, $decoys ) {
+			$files = array(
+				'acme.php'    => '<?php // Plugin.',
+				'zz/item.php' => $this->template( 'item' ),
+			);
+			for ( $i = 0; $i < $decoys; $i++ ) {
+				$files[ sprintf( 'd%05d/item.php', $i ) ] = "<?php // Decoy {$i}.";
+			}
+			return $this->tree( $name, $files );
+		};
+		$theme = $this->tree( 'theme', array( 'parts/item.php' => $this->template( 'item' ) ) );
+
+		$few = $build( 'few', 50 );
+		$this->assertSame( array( 'parts/item.php' => 'zz/item.php' ), $this->paths( $this->infer( 'few', $few, array( 'child' => $theme ) ) ) );
+
+		$many = $build( 'many', Template_Inferrer::MAX_COMPARISONS );
+		$this->assertSame( array(), $this->infer( 'many', $many, array( 'child' => $theme ) ), 'Gives up rather than read without limit.' );
 	}
 
 	public function test_checker_judges_inferred_overrides_without_version_by_checksum() {

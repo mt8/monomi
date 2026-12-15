@@ -50,6 +50,16 @@ class Template_Inferrer {
 	const MAX_FILES = 5000;
 
 	/**
+	 * Most directories walked in a plugin or theme.
+	 */
+	const MAX_DIRS = 5000;
+
+	/**
+	 * Most pairs of files whose contents are compared for one plugin.
+	 */
+	const MAX_COMPARISONS = 2000;
+
+	/**
 	 * Bytes read to compare contents.
 	 */
 	const CONTENT_BYTES = 65536;
@@ -126,6 +136,13 @@ class Template_Inferrer {
 	private $parsed = array();
 
 	/**
+	 * Content comparisons left for the plugin being matched.
+	 *
+	 * @var int
+	 */
+	private $comparisons = 0;
+
+	/**
 	 * Theme signatures, keyed by directory (one per request).
 	 *
 	 * @var array<string, string>
@@ -168,15 +185,17 @@ class Template_Inferrer {
 	private function restore( array $cached, $plugin_dir, array $themes ) {
 		$out = array();
 		foreach ( $cached as $row ) {
-			if ( ! is_array( $row ) || 3 !== count( $row ) || ! isset( $themes[ $row[0] ] ) ) {
+			if ( ! is_array( $row ) || array( 0, 1, 2 ) !== array_keys( $row ) || ! is_string( $row[0] ) || ! isset( $themes[ $row[0] ] ) ) {
 				continue;
 			}
-			list( $role, $path, $source ) = array_map( 'strval', $row );
-			$dir                          = $themes[ $role ];
-			$real                         = realpath( $dir . '/' . $path );
-			$orig                         = $plugin_dir . '/' . $source;
+			if ( ! is_string( $row[0] ) || ! is_string( $row[1] ) || ! is_string( $row[2] ) ) {
+				continue;
+			}
+			list( $role, $path, $source ) = $row;
 			// The cache is data: a path that leaves the plugin or the theme is not used.
-			if ( ! $real || 0 !== strpos( $real, $dir . DIRECTORY_SEPARATOR ) || false !== strpos( '/' . $source . '/', '/../' ) || ! is_file( $orig ) ) {
+			$real = self::inside( $themes[ $role ], $path );
+			$orig = self::inside( $plugin_dir, $source );
+			if ( null === $real || null === $orig ) {
 				continue;
 			}
 			$out[] = array(
@@ -188,6 +207,31 @@ class Template_Inferrer {
 			);
 		}
 		return $out;
+	}
+
+	/**
+	 * The real path of a file, when the relative path is plain (no empty, "." or ".."
+	 * segment) and the file resolves inside the directory (no symlink out of it).
+	 *
+	 * @param string $dir      Real directory.
+	 * @param string $relative Path relative to it.
+	 * @return string|null
+	 */
+	private static function inside( $dir, $relative ) {
+		$relative = (string) $relative;
+		if ( '' === $relative || false !== strpos( $relative, "\0" ) || false !== strpos( $relative, '\\' ) ) {
+			return null;
+		}
+		foreach ( explode( '/', $relative ) as $segment ) {
+			if ( '' === $segment || '.' === $segment || '..' === $segment ) {
+				return null;
+			}
+		}
+		$real = realpath( $dir . '/' . $relative );
+		if ( ! $real || 0 !== strpos( $real, $dir . DIRECTORY_SEPARATOR ) || ! is_file( $real ) ) {
+			return null;
+		}
+		return $real;
 	}
 
 	/**
@@ -225,10 +269,11 @@ class Template_Inferrer {
 		}
 		$key  = self::THEME_PREFIX . md5( $dir );
 		$dirs = get_transient( $key );
-		$same = is_array( $dirs ) && $dirs;
+		$same = is_array( $dirs ) && $dirs && count( $dirs ) <= self::MAX_DIRS;
 		if ( $same ) {
 			foreach ( $dirs as $relative => $time ) {
-				if ( @filemtime( $dir . '/' . $relative ) !== $time ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a removed directory is a change.
+				// The cache is data: only directories of the theme are looked at.
+				if ( ! is_int( $time ) || false !== strpos( '/' . $relative, '/..' ) || @filemtime( $dir . '/' . $relative ) !== $time ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a removed directory is a change.
 					$same = false;
 					break;
 				}
@@ -257,10 +302,11 @@ class Template_Inferrer {
 		if ( ! $index ) {
 			return array();
 		}
-		$names = self::names( $slug, $plugin_dir );
-		$skip  = array_flip( $skip );
-		$seen  = array();
-		$out   = array();
+		$names             = self::names( $slug, $plugin_dir );
+		$skip              = array_flip( $skip );
+		$seen              = array();
+		$out               = array();
+		$this->comparisons = self::MAX_COMPARISONS;
 		foreach ( $themes as $role => $dir ) {
 			foreach ( $this->theme_files( $dir ) as $path ) {
 				// Child first: the parent's copy of a path the child has is not used.
@@ -271,13 +317,13 @@ class Template_Inferrer {
 				if ( ! isset( $index[ $base ] ) ) {
 					continue;
 				}
-				$file  = $dir . '/' . $path;
-				$match = $this->best_match( $path, $file, $index[ $base ], $plugin_dir, $names );
-				if ( ! $match ) {
+				// Before anything is read: the file must be inside the theme (no symlink out of it).
+				$real = self::inside( $dir, $path );
+				if ( null === $real ) {
 					continue;
 				}
-				$real = realpath( $file );
-				if ( ! $real || 0 !== strpos( $real, $dir . DIRECTORY_SEPARATOR ) ) {
+				$match = $this->best_match( $path, $real, $index[ $base ], $plugin_dir, $names );
+				if ( ! $match ) {
 					continue;
 				}
 				$seen[ $path ] = true;
@@ -285,8 +331,8 @@ class Template_Inferrer {
 					'role'        => $role,
 					'file'        => $real,
 					'path'        => $path,
-					'source'      => $match,
-					'source_file' => $plugin_dir . '/' . $match,
+					'source'      => $match[0],
+					'source_file' => $match[1],
 				);
 			}
 		}
@@ -348,11 +394,11 @@ class Template_Inferrer {
 	 * The plugin file this theme file copies, if the evidence is enough.
 	 *
 	 * @param string              $path       Theme path.
-	 * @param string              $file       Theme file.
+	 * @param string              $file       Theme file (real path).
 	 * @param string[]            $candidates Plugin paths with the same file name.
 	 * @param string              $plugin_dir Plugin directory.
 	 * @param array<string, bool> $names      Plugin names.
-	 * @return string|null Plugin path.
+	 * @return array{0: string, 1: string}|null Plugin path (relative, then real).
 	 */
 	private function best_match( $path, $file, array $candidates, $plugin_dir, array $names ) {
 		$theme_segments = explode( '/', $path );
@@ -368,18 +414,27 @@ class Template_Inferrer {
 			if ( ! $theme_prefix && in_array( strtolower( pathinfo( $path, PATHINFO_FILENAME ) ), self::ROOT_RESERVED, true ) ) {
 				continue;
 			}
-			if ( $score <= $best_score || ! is_file( $plugin_dir . '/' . $candidate ) ) {
+			if ( $score <= $best_score ) {
+				continue;
+			}
+			if ( $needs_content && $this->comparisons <= 0 ) {
+				continue;
+			}
+			// The original must be inside the plugin (no symlink out of it).
+			$original = self::inside( $plugin_dir, $candidate );
+			if ( null === $original ) {
 				continue;
 			}
 			if ( $needs_content ) {
+				--$this->comparisons;
 				if ( null === $theme_parsed ) {
 					$theme_parsed = $this->parsed( $file );
 				}
-				if ( ! self::similar( $theme_parsed, $this->parsed( $plugin_dir . '/' . $candidate ) ) ) {
+				if ( ! self::similar( $theme_parsed, $this->parsed( $original ) ) ) {
 					continue;
 				}
 			}
-			$best       = $candidate;
+			$best       = array( $candidate, $original );
 			$best_score = $score;
 		}
 		return $best;
@@ -572,9 +627,11 @@ class Template_Inferrer {
 		$skip  = array_flip( self::SKIP_DIRS );
 		$stack = array( '' );
 		$found = 0;
-		while ( $stack && $found < self::MAX_FILES ) {
+		$seen  = 0;
+		while ( $stack && $found < self::MAX_FILES && $seen < self::MAX_DIRS ) {
 			$relative = array_pop( $stack );
-			$handle   = @opendir( $root . '/' . $relative ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unreadable directories are skipped.
+			++$seen;
+			$handle = @opendir( $root . '/' . $relative ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unreadable directories are skipped.
 			if ( ! $handle ) {
 				continue;
 			}
