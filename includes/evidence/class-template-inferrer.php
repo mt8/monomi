@@ -175,7 +175,8 @@ class Template_Inferrer {
 			$dir                          = $themes[ $role ];
 			$real                         = realpath( $dir . '/' . $path );
 			$orig                         = $plugin_dir . '/' . $source;
-			if ( ! $real || 0 !== strpos( $real, $dir . DIRECTORY_SEPARATOR ) || ! is_file( $orig ) ) {
+			// The cache is data: a path that leaves the plugin or the theme is not used.
+			if ( ! $real || 0 !== strpos( $real, $dir . DIRECTORY_SEPARATOR ) || false !== strpos( '/' . $source . '/', '/../' ) || ! is_file( $orig ) ) {
 				continue;
 			}
 			$out[] = array(
