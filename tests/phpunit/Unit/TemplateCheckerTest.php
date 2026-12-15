@@ -336,21 +336,26 @@ class TemplateCheckerTest extends TestCase {
 		try {
 			$first = ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) );
 			$this->assertSame( array( 'algolia/autocomplete.php' ), array_column( $first, 'path' ) );
-			$this->assertCount( 1, $GLOBALS['monomi_test_transients'] );
+			$this->assertCount( 2, $GLOBALS['monomi_test_transients'], 'The matches and the theme\'s directories.' );
 
 			// Served from the cache: the same result, no new entry.
 			$again = ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) );
 			$this->assertSame( $first, $again );
-			$this->assertCount( 1, $GLOBALS['monomi_test_transients'] );
+			$this->assertCount( 2, $GLOBALS['monomi_test_transients'] );
 
-			// A new file in the theme is found at once.
+			// A new file in the theme changes its directory's time, and is found at once.
 			copy( $plugin . '/templates/instantsearch.php', $theme . '/algolia/instantsearch.php' );
+			touch( $theme . '/algolia', time() + 5 );
+			clearstatcache();
 			$more = ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) );
 			$this->assertSame( array( 'algolia/autocomplete.php', 'algolia/instantsearch.php' ), array_column( $more, 'path' ) );
 
 			// A cached match whose file is gone is dropped.
-			$key = array_key_last( $GLOBALS['monomi_test_transients'] );
-			$GLOBALS['monomi_test_transients'][ $key ][] = array( 'child', 'algolia/gone.php', 'templates/autocomplete.php' );
+			foreach ( $GLOBALS['monomi_test_transients'] as $key => $value ) {
+				if ( 0 !== strpos( $key, Template_Inferrer::THEME_PREFIX ) ) {
+					$GLOBALS['monomi_test_transients'][ $key ][] = array( 'child', 'algolia/gone.php', 'templates/autocomplete.php' );
+				}
+			}
 			$this->assertCount( 2, ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) ) );
 		} finally {
 			array_map( 'unlink', glob( $theme . '/algolia/*' ) );

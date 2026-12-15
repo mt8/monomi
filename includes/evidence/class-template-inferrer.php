@@ -13,8 +13,13 @@
  *
  * Files at the theme's root (where some plugins also look) need the contents to match.
  *
- * Files are only read (never included). Nothing is written to disk. The matches are kept
- * in a transient until the plugin (its directory or root PHP files) or the theme's files change.
+ * Files are only read (never included). Nothing is written to disk.
+ *
+ * Walking a large plugin is slow, so the matches are kept in a transient until the plugin
+ * (its directory or root PHP files) or the theme changes. The theme is not walked on each
+ * request either: its directories' modification times are kept, and it is walked again
+ * only when one of them changes (a file added, removed or renamed). A file edited in place
+ * is not noticed until the cache expires; that only matters for matches by contents.
  *
  * @package MT8\Monomi
  */
@@ -32,6 +37,12 @@ class Template_Inferrer {
 	 * Directories never looked into (plugin or theme).
 	 */
 	const SKIP_DIRS = array( 'vendor', 'vendor_prefixed', 'vendor-prefixed', 'node_modules', 'bower_components', 'tests', 'test', 'languages', 'lang' );
+
+	/**
+	 * Extensions of files that are neither templates nor directories: entries with these
+	 * names are skipped without asking the disk what they are.
+	 */
+	const OTHER_EXTENSIONS = array( 'js', 'mjs', 'cjs', 'jsx', 'ts', 'tsx', 'map', 'css', 'scss', 'sass', 'less', 'json', 'xml', 'yml', 'yaml', 'neon', 'lock', 'dist', 'txt', 'md', 'pot', 'po', 'mo', 'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'avif', 'ico', 'woff', 'woff2', 'ttf', 'otf', 'eot', 'mp3', 'mp4', 'webm', 'pdf', 'zip', 'csv', 'sql', 'sh', 'inc', 'phtml', 'log' );
 
 	/**
 	 * Most files looked at in a plugin or theme.
@@ -74,9 +85,19 @@ class Template_Inferrer {
 	const CACHE_PREFIX = 'monomi_tpli_';
 
 	/**
+	 * Transient prefix for a theme's directories (under CACHE_PREFIX, so both are deleted together).
+	 */
+	const THEME_PREFIX = 'monomi_tpli_t_';
+
+	/**
 	 * Lifetime of cached matches (they are also dropped when the plugin or the theme changes).
 	 */
-	const CACHE_TTL = DAY_IN_SECONDS;
+	const CACHE_TTL = WEEK_IN_SECONDS;
+
+	/**
+	 * Most files whose parsed contents are kept in memory.
+	 */
+	const MAX_PARSED = 300;
 
 	/**
 	 * Bumped when the matching rules change, to drop older cached matches.
@@ -89,6 +110,20 @@ class Template_Inferrer {
 	 * @var array<string, string[]>
 	 */
 	private $theme_files = array();
+
+	/**
+	 * Modification times of the theme's directories, keyed by theme directory, then by relative path.
+	 *
+	 * @var array<string, array<string, int>>
+	 */
+	private $theme_dirs = array();
+
+	/**
+	 * Parsed contents (docblock and line hashes), keyed by file; emptied after each plugin.
+	 *
+	 * @var array<string, array{doc: string, doc_lines: int, lines: array<int, true>}>
+	 */
+	private $parsed = array();
 
 	/**
 	 * Theme signatures, keyed by directory (one per request).
@@ -155,8 +190,8 @@ class Template_Inferrer {
 	}
 
 	/**
-	 * Cache key: the plugin (directory and root PHP files' times), the theme files (paths
-	 * and times), the paths already found and the rules.
+	 * Cache key: the plugin (directory and root PHP files' times), the theme (directories
+	 * and their times), the paths already found and the rules.
 	 *
 	 * @param string                $slug       Plugin slug.
 	 * @param string                $plugin_dir Plugin directory.
@@ -177,19 +212,33 @@ class Template_Inferrer {
 	}
 
 	/**
-	 * Signature of a theme's template files (paths and modification times).
+	 * Signature of a theme: its directories and their modification times. The theme is
+	 * walked only when a directory changed since the last walk.
 	 *
 	 * @param string $dir Theme directory.
 	 * @return string
 	 */
 	private function theme_signature( $dir ) {
-		if ( ! isset( $this->theme_signatures[ $dir ] ) ) {
-			$parts = array();
-			foreach ( $this->theme_files( $dir ) as $path ) {
-				$parts[] = $path . ':' . (int) @filemtime( $dir . '/' . $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a file removed meanwhile gives 0.
-			}
-			$this->theme_signatures[ $dir ] = md5( implode( "\n", $parts ) );
+		if ( isset( $this->theme_signatures[ $dir ] ) ) {
+			return $this->theme_signatures[ $dir ];
 		}
+		$key  = self::THEME_PREFIX . md5( $dir );
+		$dirs = get_transient( $key );
+		$same = is_array( $dirs ) && $dirs;
+		if ( $same ) {
+			foreach ( $dirs as $relative => $time ) {
+				if ( @filemtime( $dir . '/' . $relative ) !== $time ) { // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a removed directory is a change.
+					$same = false;
+					break;
+				}
+			}
+		}
+		if ( ! $same ) {
+			$this->theme_files( $dir );
+			$dirs = $this->theme_dirs[ $dir ];
+			set_transient( $key, $dirs, self::CACHE_TTL );
+		}
+		$this->theme_signatures[ $dir ] = md5( (string) wp_json_encode( $dirs ) );
 		return $this->theme_signatures[ $dir ];
 	}
 
@@ -240,6 +289,7 @@ class Template_Inferrer {
 				);
 			}
 		}
+		$this->parsed = array();
 		usort(
 			$out,
 			static function ( $a, $b ) {
@@ -307,7 +357,7 @@ class Template_Inferrer {
 		$theme_segments = explode( '/', $path );
 		$best           = null;
 		$best_score     = 0;
-		$theme_body     = null;
+		$theme_parsed   = null;
 		foreach ( $candidates as $candidate ) {
 			$tail          = self::common_tail( $theme_segments, explode( '/', $candidate ) );
 			$theme_prefix  = array_slice( $theme_segments, 0, count( $theme_segments ) - $tail );
@@ -317,14 +367,14 @@ class Template_Inferrer {
 			if ( ! $theme_prefix && in_array( strtolower( pathinfo( $path, PATHINFO_FILENAME ) ), self::ROOT_RESERVED, true ) ) {
 				continue;
 			}
-			if ( $score <= $best_score ) {
+			if ( $score <= $best_score || ! is_file( $plugin_dir . '/' . $candidate ) ) {
 				continue;
 			}
 			if ( $needs_content ) {
-				if ( null === $theme_body ) {
-					$theme_body = self::read( $file );
+				if ( null === $theme_parsed ) {
+					$theme_parsed = $this->parsed( $file );
 				}
-				if ( ! self::same_contents( $theme_body, self::read( $plugin_dir . '/' . $candidate ) ) ) {
+				if ( ! self::similar( $theme_parsed, $this->parsed( $plugin_dir . '/' . $candidate ) ) ) {
 					continue;
 				}
 			}
@@ -358,20 +408,60 @@ class Template_Inferrer {
 	 * @return bool
 	 */
 	public static function same_contents( $a, $b ) {
-		if ( '' === $a || '' === $b ) {
+		return self::similar( self::parse( (string) $a ), self::parse( (string) $b ) );
+	}
+
+	/**
+	 * Parsed contents of a file, read once.
+	 *
+	 * @param string $file File.
+	 * @return array{doc: string, doc_lines: int, lines: array<int, true>}
+	 */
+	private function parsed( $file ) {
+		if ( ! isset( $this->parsed[ $file ] ) ) {
+			if ( count( $this->parsed ) >= self::MAX_PARSED ) {
+				$this->parsed = array();
+			}
+			$this->parsed[ $file ] = self::parse( self::read( $file ) );
+		}
+		return $this->parsed[ $file ];
+	}
+
+	/**
+	 * Docblock and lines of some contents, as hashes (small enough to keep many files).
+	 *
+	 * @param string $body Contents.
+	 * @return array{doc: string, doc_lines: int, lines: array<int, true>}
+	 */
+	private static function parse( $body ) {
+		$doc   = self::docblock( $body );
+		$lines = array();
+		foreach ( self::lines( $body ) as $line => $unused ) {
+			$lines[ crc32( (string) $line ) ] = true;
+		}
+		return array(
+			'doc'       => md5( implode( "\n", $doc ) ),
+			'doc_lines' => count( $doc ),
+			'lines'     => $lines,
+		);
+	}
+
+	/**
+	 * Whether two parsed files are copies of each other (see same_contents()).
+	 *
+	 * @param array $a Parsed contents.
+	 * @param array $b Parsed contents.
+	 * @return bool
+	 */
+	private static function similar( array $a, array $b ) {
+		if ( ! $a['lines'] || ! $b['lines'] ) {
 			return false;
 		}
-		$doc_a = self::docblock( $a );
-		if ( count( $doc_a ) >= self::MIN_DOCBLOCK_LINES && self::docblock( $b ) === $doc_a ) {
+		if ( $a['doc_lines'] >= self::MIN_DOCBLOCK_LINES && $a['doc'] === $b['doc'] ) {
 			return true;
 		}
-		$lines_a = self::lines( $a );
-		$lines_b = self::lines( $b );
-		if ( ! $lines_a || ! $lines_b ) {
-			return false;
-		}
-		$shared = count( array_intersect_key( $lines_a, $lines_b ) );
-		return $shared >= self::MIN_SHARED_LINES && $shared / min( count( $lines_a ), count( $lines_b ) ) >= self::MIN_LINE_SHARE;
+		$shared = count( array_intersect_key( $a['lines'], $b['lines'] ) );
+		return $shared >= self::MIN_SHARED_LINES && $shared / min( count( $a['lines'] ), count( $b['lines'] ) ) >= self::MIN_LINE_SHARE;
 	}
 
 	/**
@@ -452,7 +542,9 @@ class Template_Inferrer {
 	 */
 	private function theme_files( $dir ) {
 		if ( ! isset( $this->theme_files[ $dir ] ) ) {
-			$this->theme_files[ $dir ] = self::list_files( $dir );
+			$dirs                      = array();
+			$this->theme_files[ $dir ] = self::list_files( $dir, $dirs );
+			$this->theme_dirs[ $dir ]  = $dirs;
 		}
 		return $this->theme_files[ $dir ];
 	}
@@ -460,19 +552,22 @@ class Template_Inferrer {
 	/**
 	 * Template files under a directory, relative to it, skipping hidden and dependency directories.
 	 *
-	 * Entries are told apart by name first, so that files of other kinds (scripts, styles,
-	 * images) are skipped without a stat.
+	 * Entries are told apart by name: templates and files of other kinds (scripts, styles,
+	 * images) cost no stat, only names that may be directories do.
 	 *
-	 * @param string $dir Directory.
+	 * @param string                  $dir  Directory.
+	 * @param array<string, int>|null $dirs Filled with the modification time of each directory
+	 *                                      walked (relative path, '' for the root) when an array is passed.
 	 * @return string[]
 	 */
-	private static function list_files( $dir ) {
+	private static function list_files( $dir, &$dirs = null ) {
 		$out  = array();
 		$root = realpath( $dir );
 		if ( ! $root || ! is_dir( $root ) ) {
 			return $out;
 		}
 		$exts  = array_flip( Template_Checker::EXTENSIONS );
+		$other = array_flip( self::OTHER_EXTENSIONS );
 		$skip  = array_flip( self::SKIP_DIRS );
 		$stack = array( '' );
 		$found = 0;
@@ -481,6 +576,9 @@ class Template_Inferrer {
 			$handle   = @opendir( $root . '/' . $relative ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unreadable directories are skipped.
 			if ( ! $handle ) {
 				continue;
+			}
+			if ( is_array( $dirs ) ) {
+				$dirs[ $relative ] = @filemtime( $root . '/' . $relative ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- false when removed meanwhile.
 			}
 			// phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- readdir loop.
 			while ( false !== ( $name = readdir( $handle ) ) ) {
@@ -491,11 +589,10 @@ class Template_Inferrer {
 				$dot  = strrpos( $name, '.' );
 				$ext  = false === $dot ? '' : strtolower( substr( $name, $dot + 1 ) );
 				if ( isset( $exts[ $ext ] ) ) {
-					if ( is_file( $root . '/' . $path ) ) {
-						$out[] = $path;
-						++$found;
-					}
-				} elseif ( ! isset( $skip[ strtolower( $name ) ] ) && is_dir( $root . '/' . $path ) && ! is_link( $root . '/' . $path ) ) {
+					// Taken for a file by its name; callers check a file again before they use it.
+					$out[] = $path;
+					++$found;
+				} elseif ( ! isset( $other[ $ext ] ) && ! isset( $skip[ strtolower( $name ) ] ) && is_dir( $root . '/' . $path ) && ! is_link( $root . '/' . $path ) ) {
 					$stack[] = $path . '/';
 				}
 			}
