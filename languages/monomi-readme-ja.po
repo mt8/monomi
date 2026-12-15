@@ -227,6 +227,16 @@ msgstr "スコアの算出方法"
 
 #. Found in changelog list item.
 #, gp-priority: low
+msgid "New: template overrides of plugins outside the built-in list are also found by matching the theme's files against the plugin's own. A theme file counts as a copy when its path ends like a plugin file and either its top folder in the theme is named after the plugin (for example <code>algolia/</code> for WP Search with Algolia) or its contents match. Templates with an <code>@version</code> tag are compared like WooCommerce's."
+msgstr "新機能: 組み込みの一覧にないプラグインのテンプレートの上書きを、テーマのファイルとプラグインのファイルを突き合わせて見つけるようになりました。パスの末尾がプラグインのファイルと同じで、テーマ直下のフォルダー名がプラグインの名前 (たとえば WP Search with Algolia なら <code>algolia/</code>) か、中身が一致するテーマのファイルを、コピーとみなします。<code>@version</code> タグのあるテンプレートは WooCommerce と同じように比べます。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: these matches are kept until the plugin or the theme changes, so large plugins are not read again on every request."
+msgstr "変更: この突き合わせの結果は、プラグインかテーマが変わるまで保持します。大きなプラグインをリクエストのたびに読み直すことはありません。"
+
+#. Found in changelog list item.
+#, gp-priority: low
 msgid "New: a summary of the scores for tools that manage many sites: one short row per pending update (versions, score, level, recommendation, main reasons), without evidence. <code>GET /wp-json/monomi/v1/summary</code>."
 msgstr "新機能: 多数のサイトを管理するツール向けの、スコアの要約。更新待ちの更新1件につき短い1行 (バージョン、スコア、レベル、推奨、主な根拠) で、証拠は含みません。<code>GET /wp-json/monomi/v1/summary</code>。"
 

@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -107,6 +107,10 @@ Only the public RSS feed of the plugin's English support forum on wordpress.org,
 Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the rule score after combining, with the points of each kind), `monomi_ai_adjustment` (the points the AI's correction moves the score), `monomi_level_thresholds`, `monomi_plugin_categories`, `monomi_recommendation` and `monomi_changelog_max_length` filters. `monomi_job_time_budget` sets the seconds one evidence job slice may use (default 20, at most half of `max_execution_time`).
 
 == Changelog ==
+
+= 1.2.1 =
+* New: template overrides of plugins outside the built-in list are also found by matching the theme's files against the plugin's own. A theme file counts as a copy when its path ends like a plugin file and either its top folder in the theme is named after the plugin (for example `algolia/` for WP Search with Algolia) or its contents match. Templates with an `@version` tag are compared like WooCommerce's.
+* Change: these matches are kept until the plugin or the theme changes, so large plugins are not read again on every request.
 
 = 1.2.0 =
 * New: a summary of the scores for tools that manage many sites: one short row per pending update (versions, score, level, recommendation, main reasons), without evidence. `GET /wp-json/monomi/v1/summary`.
