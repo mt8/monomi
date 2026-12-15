@@ -677,8 +677,8 @@ msgid "The AI response was not valid JSON."
 msgstr "AI の応答が正しい JSON ではありませんでした。"
 
 #: includes/class-abilities.php:170
-msgid "Lists the active theme's overrides of plugin templates (WooCommerce, The Events Calendar, LearnPress and generic ones) and whether they are already outdated. Local only; makes no external requests."
-msgstr "有効なテーマによるプラグインのテンプレートの上書き (WooCommerce、The Events Calendar、LearnPress と汎用) と、すでに古いかどうかを一覧します。サイト内だけで調べ、外部には通信しません。"
+msgid "Lists the active theme's overrides of plugin templates (WooCommerce, The Events Calendar, LearnPress, and other plugins' templates found in the theme by folder name or contents) and whether they are already outdated. Local only; makes no external requests."
+msgstr "有効なテーマによるプラグインのテンプレートの上書き (WooCommerce、The Events Calendar、LearnPress と、フォルダー名や中身から見つけたほかのプラグインのテンプレート) と、すでに古いかどうかを一覧します。サイト内だけで調べ、外部には通信しません。"
 
 #: includes/class-abilities.php:169
 msgid "Get template overrides"

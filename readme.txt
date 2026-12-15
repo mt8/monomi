@@ -4,7 +4,7 @@ Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ For each plugin with an update notice it shows:
 
 The base score comes from deterministic rules: major/minor/patch change (a new major version weighs less for plugins that routinely move to the next major after x.9 or number versions by year), how many releases are skipped, WordPress/PHP requirements, "Tested up to", how recently the version was released, plugins that depend on it, and the plugin type (page builders, e-commerce, cache and membership plugins weigh more). Security fixes found in the changelog are shown separately as urgency.
 
-Monomi also looks at how the update combines with your theme. When the active theme (or its parent) overrides plugin templates — WooCommerce (`woocommerce/`), The Events Calendar (`tribe/events/v2/`), LearnPress (`learnpress/`), or any plugin's `templates/` or `views/` copied to a `{plugin-slug}/` folder in the theme — Monomi compares the theme's copies with the installed templates and with the templates of the new version, the same way WooCommerce's status screen compares `@version` tags. Overrides that the update makes outdated, overrides that are already outdated, and overridden templates that are rewritten or removed add to the score. Templates are only read, never executed.
+Monomi also looks at how the update combines with your theme. When the active theme (or its parent) overrides plugin templates — WooCommerce (`woocommerce/`), The Events Calendar (`tribe/events/v2/`), LearnPress (`learnpress/`), or other plugins' templates copied to the theme (found by their folder name or their contents) — Monomi compares the theme's copies with the installed templates and with the templates of the new version, the same way WooCommerce's status screen compares `@version` tags. Overrides that the update makes outdated, overrides that are already outdated, and overridden templates that are rewritten or removed add to the score. Templates are only read, never executed.
 
 When you run an analysis yourself (the "Analyze" button, WP-CLI or the Abilities API — never in the automatic analysis), Monomi also compares the code of the installed version with the new version. It downloads the new version's zip from WordPress.org, checks every file against the WordPress.org checksums, and reads the PHP files and `block.json` as text, without extracting, executing or installing anything. It lists the public functions, classes, methods, constants, hooks, shortcodes, blocks, script/style handles and REST routes that the new version removes, the functions that now require more arguments, and the ones newly marked as deprecated. Then it looks for them in the active theme (and its parent), the other active plugins and the mu-plugins, and for removed blocks and shortcodes in published posts. Each use is shown with the component, the file and the line. Hooks the plugin stops firing but WordPress core or another active plugin still fires are not counted as removed. Uses of removed code add up to 60 points; a finished diff that finds no use, verified or possible, lowers the score by 5. The diff is cached per version pair, and the zip is deleted as soon as it has been read.
 
@@ -96,7 +96,7 @@ No. The diff is static: calls through variables (`call_user_func( $name )`, hook
 
 = My theme overrides templates of another plugin. Can Monomi check them? =
 
-Plugins not in the built-in list are checked with a generic rule (`templates/` or `views/` copied to a `{plugin-slug}/` folder in the theme; changes are detected by checksum). Use the `monomi_template_sources` filter to describe another layout.
+Plugins not in the built-in list are checked in two ways. A generic rule looks for `templates/` or `views/` copied to a `{plugin-slug}/` folder in the theme. Monomi also matches the theme's files against the plugin's own: a theme file counts as a copy when its path ends like a plugin file and either its folder is named after the plugin (for example `algolia/` for WP Search with Algolia, whose main file is `algolia.php`) or its contents match the plugin file. When the plugin's templates carry an `@version` tag it is compared like WooCommerce's; otherwise changes are detected by checksum. Use the `monomi_template_sources` filter to describe another layout.
 
 = What does the forum check read, and what can it miss? =
 
@@ -107,6 +107,10 @@ Only the public RSS feed of the plugin's English support forum on wordpress.org,
 Use the `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_rule_score` (the rule score after combining, with the points of each kind), `monomi_ai_adjustment` (the points the AI's correction moves the score), `monomi_level_thresholds`, `monomi_plugin_categories`, `monomi_recommendation` and `monomi_changelog_max_length` filters. `monomi_job_time_budget` sets the seconds one evidence job slice may use (default 20, at most half of `max_execution_time`).
 
 == Changelog ==
+
+= 1.2.1 =
+* New: template overrides of plugins outside the built-in list are also found by matching the theme's files against the plugin's own. A theme file counts as a copy when its path ends like a plugin file and either its top folder in the theme is named after the plugin (for example `algolia/` for WP Search with Algolia) or its contents match. Templates with an `@version` tag are compared like WooCommerce's.
+* Change: these matches are kept until the plugin or the theme changes, so large plugins are not read again on every request.
 
 = 1.2.0 =
 * New: a summary of the scores for tools that manage many sites: one short row per pending update (versions, score, level, recommendation, main reasons), without evidence. `GET /wp-json/monomi/v1/summary`.

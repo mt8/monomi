@@ -418,6 +418,72 @@ class TemplateEvidenceTest extends WP_UnitTestCase {
 		deactivate_plugins( self::FILE );
 	}
 
+	public function test_overrides_of_a_plugin_with_no_known_layout_are_inferred_and_cached() {
+		global $wpdb;
+		$slug = 'wp-search-with-algolia';
+		$file = $slug . '/algolia.php';
+		$dir  = WP_PLUGIN_DIR . '/' . $slug;
+		self::copy_dir( $this->fixtures . '/plugins/monomi-fixture-algolia', $dir );
+		wp_clean_plugins_cache( false );
+		switch_theme( 'monomi-fixture-search' );
+		$this->assertSame( 'monomi-fixture-search', get_stylesheet() );
+		$count = static function () use ( $wpdb ) {
+			return (int) $wpdb->get_var( "SELECT COUNT(*) FROM {$wpdb->options} WHERE option_name LIKE '\\_transient\\_monomi\\_tpli\\_%'" );
+		};
+		try {
+			activate_plugin( $file );
+			$rows = Plugin::analyzer()->template_overrides();
+			$this->assertSame( array( $slug ), array_column( $rows, 'slug' ) );
+			$items = array();
+			foreach ( $rows[0]['items'] as $item ) {
+				$items[ $item['path'] ] = $item;
+			}
+			$this->assertSame( array( 'algolia/autocomplete.php', 'instantsearch.php' ), array_keys( $items ) );
+			$this->assertTrue( $items['algolia/autocomplete.php']['inferred'] );
+			$this->assertSame( 'templates/autocomplete.php', $items['algolia/autocomplete.php']['source'] );
+			$this->assertSame( 'already_outdated', $items['algolia/autocomplete.php']['status'] );
+			$this->assertSame( 'ok', $items['instantsearch.php']['status'] );
+			$this->assertSame( 1, $rows[0]['counts']['already_outdated'] );
+			$this->assertSame( array(), $this->requests, 'Local only.' );
+
+			// The matches and the theme's directories are kept in transients...
+			$this->assertGreaterThanOrEqual( 2, $count() );
+
+			// ...and a new request (new objects, empty object cache) gives the same rows from them.
+			Plugin::reset();
+			wp_cache_flush();
+			$this->assertSame( $rows, Plugin::analyzer()->template_overrides() );
+
+			// As evidence of an update: scored like any other override.
+			set_site_transient(
+				'update_plugins',
+				(object) array(
+					'last_checked' => time(),
+					'response'     => array(
+						$file => (object) array(
+							'slug'        => $slug,
+							'plugin'      => $file,
+							'new_version' => '2.6.0',
+							'package'     => '',
+						),
+					),
+				)
+			);
+			Plugin::reset();
+			$result = Plugin::analyzer()->analyze( $slug );
+			$this->assertSame( 'complete', $result['evidence']['templates']['status'] );
+			$this->assertSame( array( 'algolia/autocomplete.php', 'instantsearch.php' ), array_keys( $this->items_by_path( $result ) ) );
+			$this->assertContains( 'template_already_outdated', $this->signal_ids( $result ) );
+
+			// Deleted with the other caches.
+			\MT8\Monomi\Store::delete_caches();
+			$this->assertSame( 0, $count() );
+		} finally {
+			deactivate_plugins( $file );
+			self::remove_dir( $dir );
+		}
+	}
+
 	public function test_rest_routes() {
 		do_action( 'rest_api_init' );
 		$admin = self::factory()->user->create( array( 'role' => 'administrator' ) );
