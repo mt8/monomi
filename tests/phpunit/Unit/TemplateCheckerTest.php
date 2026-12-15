@@ -324,6 +324,60 @@ class TemplateCheckerTest extends TestCase {
 		$this->assertFalse( Template_Inferrer::same_contents( "<?php\n/**\n * @version 1.0\n */", "<?php\n/**\n * @version 1.0\n */" ), 'A docblock with only @version says nothing.' );
 	}
 
+	public function test_inferred_matches_are_cached_until_the_theme_changes() {
+		if ( '\\' === DIRECTORY_SEPARATOR ) {
+			$this->markTestSkipped( 'Uses a temporary theme.' );
+		}
+		$plugin = realpath( $this->fixtures . '/plugins/monomi-fixture-algolia' );
+		$theme  = sys_get_temp_dir() . '/monomi-test-' . uniqid();
+		mkdir( $theme . '/algolia', 0777, true );
+		$theme = realpath( $theme );
+		copy( $plugin . '/templates/autocomplete.php', $theme . '/algolia/autocomplete.php' );
+		try {
+			$first = ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) );
+			$this->assertSame( array( 'algolia/autocomplete.php' ), array_column( $first, 'path' ) );
+			$this->assertCount( 1, $GLOBALS['monomi_test_transients'] );
+
+			// Served from the cache: the same result, no new entry.
+			$again = ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) );
+			$this->assertSame( $first, $again );
+			$this->assertCount( 1, $GLOBALS['monomi_test_transients'] );
+
+			// A new file in the theme is found at once.
+			copy( $plugin . '/templates/instantsearch.php', $theme . '/algolia/instantsearch.php' );
+			$more = ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) );
+			$this->assertSame( array( 'algolia/autocomplete.php', 'algolia/instantsearch.php' ), array_column( $more, 'path' ) );
+
+			// A cached match whose file is gone is dropped.
+			$key = array_key_last( $GLOBALS['monomi_test_transients'] );
+			$GLOBALS['monomi_test_transients'][ $key ][] = array( 'child', 'algolia/gone.php', 'templates/autocomplete.php' );
+			$this->assertCount( 2, ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) ) );
+		} finally {
+			array_map( 'unlink', glob( $theme . '/algolia/*' ) );
+			rmdir( $theme . '/algolia' );
+			rmdir( $theme );
+		}
+	}
+
+	public function test_folder_named_after_the_plugin_deeper_in_the_theme_is_not_an_override() {
+		if ( '\\' === DIRECTORY_SEPARATOR ) {
+			$this->markTestSkipped( 'Uses a temporary theme.' );
+		}
+		$plugin = realpath( $this->fixtures . '/plugins/monomi-fixture-algolia' );
+		$theme  = sys_get_temp_dir() . '/monomi-test-' . uniqid();
+		mkdir( $theme . '/inc/algolia', 0777, true );
+		$theme = realpath( $theme );
+		file_put_contents( $theme . '/inc/algolia/autocomplete.php', "<?php\n// The theme's own integration code.\n" );
+		try {
+			$this->assertSame( array(), ( new Template_Inferrer() )->infer( 'wp-search-with-algolia', $plugin, array( 'child' => $theme ) ) );
+		} finally {
+			unlink( $theme . '/inc/algolia/autocomplete.php' );
+			rmdir( $theme . '/inc/algolia' );
+			rmdir( $theme . '/inc' );
+			rmdir( $theme );
+		}
+	}
+
 	public function test_symlink_out_of_theme_is_ignored() {
 		if ( ! function_exists( 'symlink' ) || '\\' === DIRECTORY_SEPARATOR ) {
 			$this->markTestSkipped( 'No symlinks.' );

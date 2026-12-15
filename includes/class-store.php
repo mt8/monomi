@@ -280,13 +280,13 @@ class Store {
 	}
 
 	/**
-	 * Deletes cached remote data (plugin info, checksums, template versions, forum feeds) and job locks.
+	 * Deletes cached remote data (plugin info, checksums, template versions, forum feeds), inferred template matches and job locks.
 	 *
 	 * @return int Rows deleted.
 	 */
 	public static function delete_caches() {
 		global $wpdb;
-		$prefixes = array( 'monomi_info_', Evidence\Remote_Fetcher::CHECKSUMS_PREFIX, Evidence\Template_Checker::VERSION_PREFIX, Evidence\Forum_Monitor::FEED_PREFIX, Evidence\Job_Runner::LOCK_PREFIX, Fix_Suggester::CACHE_PREFIX );
+		$prefixes = array( 'monomi_info_', Evidence\Remote_Fetcher::CHECKSUMS_PREFIX, Evidence\Template_Checker::VERSION_PREFIX, Evidence\Template_Inferrer::CACHE_PREFIX, Evidence\Forum_Monitor::FEED_PREFIX, Evidence\Job_Runner::LOCK_PREFIX, Fix_Suggester::CACHE_PREFIX );
 		$deleted  = 0;
 		foreach ( $prefixes as $prefix ) {
 			foreach ( array( '_transient_', '_transient_timeout_' ) as $kind ) {

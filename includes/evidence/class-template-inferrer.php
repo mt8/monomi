@@ -6,14 +6,15 @@
  * A theme file `{theme_dir}/{tail}` matches a plugin file `{source_dir}/{tail}` (same
  * trailing path segments). The match is kept only with other evidence:
  *
- * - the theme directory is named after the plugin: its slug, its directory or a PHP file
- *   at its root (e.g. `algolia/` for wp-search-with-algolia's `algolia.php`); or a word
- *   of the slug when at least two trailing segments match, or
+ * - the theme's top directory is named after the plugin: its slug, its directory or a PHP
+ *   file at its root (e.g. `algolia/` for wp-search-with-algolia's `algolia.php`); or a
+ *   word of the slug when at least two trailing segments match, or
  * - the contents match (same header docblock, or most lines shared).
  *
  * Files at the theme's root (where some plugins also look) need the contents to match.
  *
- * Files are only read (never included). Nothing is written to disk.
+ * Files are only read (never included). Nothing is written to disk. The matches are kept
+ * in a transient until the plugin (its directory or root PHP files) or the theme's files change.
  *
  * @package MT8\Monomi
  */
@@ -68,11 +69,33 @@ class Template_Inferrer {
 	const ROOT_RESERVED = array( 'index', 'functions', 'header', 'footer', 'sidebar', 'comments', 'searchform', 'style' );
 
 	/**
+	 * Transient prefix for matches.
+	 */
+	const CACHE_PREFIX = 'monomi_tpli_';
+
+	/**
+	 * Lifetime of cached matches (they are also dropped when the plugin or the theme changes).
+	 */
+	const CACHE_TTL = DAY_IN_SECONDS;
+
+	/**
+	 * Bumped when the matching rules change, to drop older cached matches.
+	 */
+	const RULES_VERSION = 1;
+
+	/**
 	 * Theme file lists, keyed by directory (one scan per request).
 	 *
 	 * @var array<string, string[]>
 	 */
 	private $theme_files = array();
+
+	/**
+	 * Theme signatures, keyed by directory (one per request).
+	 *
+	 * @var array<string, string>
+	 */
+	private $theme_signatures = array();
 
 	/**
 	 * Finds theme copies of a plugin's templates.
@@ -85,6 +108,101 @@ class Template_Inferrer {
 	 *                 `source` (relative to the plugin), `source_file` (absolute).
 	 */
 	public function infer( $slug, $plugin_dir, array $themes, array $skip = array() ) {
+		$key    = $this->cache_key( $slug, $plugin_dir, $themes, $skip );
+		$cached = get_transient( $key );
+		if ( is_array( $cached ) ) {
+			return $this->restore( $cached, $plugin_dir, $themes );
+		}
+		$out  = $this->match( $slug, $plugin_dir, $themes, $skip );
+		$keep = array();
+		foreach ( $out as $match ) {
+			$keep[] = array( $match['role'], $match['path'], $match['source'] );
+		}
+		set_transient( $key, $keep, self::CACHE_TTL );
+		return $out;
+	}
+
+	/**
+	 * Matches from the cache, checked again against the disk.
+	 *
+	 * @param array                 $cached     Rows of [role, path, source].
+	 * @param string                $plugin_dir Plugin directory.
+	 * @param array<string, string> $themes     Role => theme directory.
+	 * @return array[]
+	 */
+	private function restore( array $cached, $plugin_dir, array $themes ) {
+		$out = array();
+		foreach ( $cached as $row ) {
+			if ( ! is_array( $row ) || 3 !== count( $row ) || ! isset( $themes[ $row[0] ] ) ) {
+				continue;
+			}
+			list( $role, $path, $source ) = array_map( 'strval', $row );
+			$dir                          = $themes[ $role ];
+			$real                         = realpath( $dir . '/' . $path );
+			$orig                         = $plugin_dir . '/' . $source;
+			if ( ! $real || 0 !== strpos( $real, $dir . DIRECTORY_SEPARATOR ) || ! is_file( $orig ) ) {
+				continue;
+			}
+			$out[] = array(
+				'role'        => $role,
+				'file'        => $real,
+				'path'        => $path,
+				'source'      => $source,
+				'source_file' => $orig,
+			);
+		}
+		return $out;
+	}
+
+	/**
+	 * Cache key: the plugin (directory and root PHP files' times), the theme files (paths
+	 * and times), the paths already found and the rules.
+	 *
+	 * @param string                $slug       Plugin slug.
+	 * @param string                $plugin_dir Plugin directory.
+	 * @param array<string, string> $themes     Role => theme directory.
+	 * @param string[]              $skip       Theme paths already found.
+	 * @return string
+	 */
+	private function cache_key( $slug, $plugin_dir, array $themes, array $skip ) {
+		$parts = array( self::RULES_VERSION, $slug, $plugin_dir, (int) @filemtime( $plugin_dir ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a missing directory gives 0.
+		foreach ( (array) glob( $plugin_dir . '/*.php' ) as $file ) {
+			$parts[] = basename( $file ) . ':' . (int) @filemtime( $file ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a file removed meanwhile gives 0.
+		}
+		foreach ( $themes as $role => $dir ) {
+			$parts[] = $role . ':' . $dir . ':' . $this->theme_signature( $dir );
+		}
+		$parts[] = implode( ',', $skip );
+		return self::CACHE_PREFIX . md5( implode( '|', $parts ) );
+	}
+
+	/**
+	 * Signature of a theme's template files (paths and modification times).
+	 *
+	 * @param string $dir Theme directory.
+	 * @return string
+	 */
+	private function theme_signature( $dir ) {
+		if ( ! isset( $this->theme_signatures[ $dir ] ) ) {
+			$parts = array();
+			foreach ( $this->theme_files( $dir ) as $path ) {
+				$parts[] = $path . ':' . (int) @filemtime( $dir . '/' . $path ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- a file removed meanwhile gives 0.
+			}
+			$this->theme_signatures[ $dir ] = md5( implode( "\n", $parts ) );
+		}
+		return $this->theme_signatures[ $dir ];
+	}
+
+	/**
+	 * Matches the theme's files against the plugin's.
+	 *
+	 * @param string                $slug       Plugin slug.
+	 * @param string                $plugin_dir Plugin directory.
+	 * @param array<string, string> $themes     Role => theme directory.
+	 * @param string[]              $skip       Theme paths already found.
+	 * @return array[] See infer().
+	 */
+	private function match( $slug, $plugin_dir, array $themes, array $skip ) {
 		$index = $this->plugin_index( $plugin_dir );
 		if ( ! $index ) {
 			return array();
@@ -159,7 +277,8 @@ class Template_Inferrer {
 	}
 
 	/**
-	 * Whether the theme directory (its first or last segment) is named after the plugin.
+	 * Whether the theme's top directory is named after the plugin (where locate_template()
+	 * overrides live; a folder deeper in the theme is usually the theme's own code).
 	 *
 	 * @param string[]            $prefix Theme directory segments.
 	 * @param array<string, bool> $names  Plugin names.
@@ -170,13 +289,8 @@ class Template_Inferrer {
 		if ( ! $prefix ) {
 			return false;
 		}
-		foreach ( array_unique( array( $prefix[0], end( $prefix ) ) ) as $segment ) {
-			$segment = strtolower( str_replace( '_', '-', $segment ) );
-			if ( isset( $names[ $segment ] ) && ( $names[ $segment ] || $tail >= 2 ) ) {
-				return true;
-			}
-		}
-		return false;
+		$top = strtolower( str_replace( '_', '-', $prefix[0] ) );
+		return isset( $names[ $top ] ) && ( $names[ $top ] || $tail >= 2 );
 	}
 
 	/**
@@ -346,6 +460,9 @@ class Template_Inferrer {
 	/**
 	 * Template files under a directory, relative to it, skipping hidden and dependency directories.
 	 *
+	 * Entries are told apart by name first, so that files of other kinds (scripts, styles,
+	 * images) are skipped without a stat.
+	 *
 	 * @param string $dir Directory.
 	 * @return string[]
 	 */
@@ -355,29 +472,36 @@ class Template_Inferrer {
 		if ( ! $root || ! is_dir( $root ) ) {
 			return $out;
 		}
-		$filter   = new \RecursiveCallbackFilterIterator(
-			new \RecursiveDirectoryIterator( $root, \FilesystemIterator::SKIP_DOTS ),
-			static function ( $file ) {
-				$name = $file->getFilename();
-				if ( '.' === $name[0] ) {
-					return false;
-				}
-				if ( $file->isDir() ) {
-					return ! in_array( strtolower( $name ), self::SKIP_DIRS, true );
-				}
-				return in_array( strtolower( $file->getExtension() ), Template_Checker::EXTENSIONS, true );
-			}
-		);
-		$iterator = new \RecursiveIteratorIterator( $filter );
-		foreach ( $iterator as $file ) {
-			if ( ! $file->isFile() ) {
+		$exts  = array_flip( Template_Checker::EXTENSIONS );
+		$skip  = array_flip( self::SKIP_DIRS );
+		$stack = array( '' );
+		$found = 0;
+		while ( $stack && $found < self::MAX_FILES ) {
+			$relative = array_pop( $stack );
+			$handle   = @opendir( $root . '/' . $relative ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged -- unreadable directories are skipped.
+			if ( ! $handle ) {
 				continue;
 			}
-			$out[] = ltrim( str_replace( '\\', '/', substr( $file->getPathname(), strlen( $root ) ) ), '/' );
-			if ( count( $out ) >= self::MAX_FILES ) {
-				break;
+			// phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition -- readdir loop.
+			while ( false !== ( $name = readdir( $handle ) ) ) {
+				if ( '' === $name || '.' === $name[0] ) {
+					continue;
+				}
+				$path = $relative . $name;
+				$dot  = strrpos( $name, '.' );
+				$ext  = false === $dot ? '' : strtolower( substr( $name, $dot + 1 ) );
+				if ( isset( $exts[ $ext ] ) ) {
+					if ( is_file( $root . '/' . $path ) ) {
+						$out[] = $path;
+						++$found;
+					}
+				} elseif ( ! isset( $skip[ strtolower( $name ) ] ) && is_dir( $root . '/' . $path ) && ! is_link( $root . '/' . $path ) ) {
+					$stack[] = $path . '/';
+				}
 			}
+			closedir( $handle );
 		}
+		$out = array_slice( $out, 0, self::MAX_FILES );
 		sort( $out );
 		return $out;
 	}
