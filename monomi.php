@@ -1,6 +1,6 @@
 <?php
 /**
- * Plugin Name:       WP Monomi – Update Risk Score
+ * Plugin Name:       WPMonomi – Update Risk Score
  * Description:       Scores the risk (0–100) of applying pending plugin updates on this site, with reasons, so you can decide the order and whether to test first. Uses the AI provider you configured in Settings > Connectors when available; works without AI using rule-based scoring.
  * Version:           1.2.3
  * Requires at least: 7.0

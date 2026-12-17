@@ -1518,8 +1518,8 @@ msgstr "更新通知が出ているプラグインについて、このサイト
 
 #. Plugin Name of the plugin
 #: monomi.php
-msgid "WP Monomi – Update Risk Score"
-msgstr "WP Monomi – Update Risk Score"
+msgid "WPMonomi – Update Risk Score"
+msgstr "WPMonomi – Update Risk Score"
 
 #: includes/admin/class-admin-page.php:53
 #: includes/admin/class-admin-page.php:54

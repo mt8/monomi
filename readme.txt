@@ -1,4 +1,4 @@
-=== WP Monomi – Update Risk Score ===
+=== WPMonomi – Update Risk Score ===
 Contributors: mt8biz, next-season, websoudan
 Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
@@ -87,7 +87,7 @@ Yes, with filters such as `monomi_rule_weights`, `monomi_evidence_caps`, `monomi
 == Changelog ==
 
 = 1.2.3 =
-* Change: the plugin is now named "WP Monomi – Update Risk Score". The slug, settings and hooks stay the same.
+* Change: the plugin is now named "WPMonomi – Update Risk Score". The slug, settings and hooks stay the same.
 
 = 1.2.2 =
 * Change: a shorter readme. The details of the scoring are in the design document.
