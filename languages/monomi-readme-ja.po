@@ -18,8 +18,8 @@ msgstr "サイトの更新待ちのプラグインごとに、リスクを0〜10
 
 #. Plugin name.
 #, gp-priority: high
-msgid "Monomi"
-msgstr "Monomi"
+msgid "WP Monomi – Update Risk Score"
+msgstr "WP Monomi – Update Risk Score"
 
 #. Found in description paragraph.
 msgid "Monomi (\"scout\" in Japanese) looks ahead at your pending plugin updates and tells you which ones are likely to break <em>this</em> site."
@@ -188,6 +188,11 @@ msgstr "重みは変更できますか ?"
 #. Found in faq paragraph.
 msgid "Yes, with filters such as <code>monomi_rule_weights</code>, <code>monomi_evidence_caps</code>, <code>monomi_level_thresholds</code> and <code>monomi_recommendation</code>. See the <a href=\"https://github.com/mt8/monomi#filters\">full list</a>."
 msgstr "はい。<code>monomi_rule_weights</code>、<code>monomi_evidence_caps</code>、<code>monomi_level_thresholds</code>、<code>monomi_recommendation</code> などのフィルターで変更できます。<a href=\"https://github.com/mt8/monomi#filters\">一覧</a>を参照してください。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: the plugin is now named \"WP Monomi – Update Risk Score\". The slug, settings and hooks stay the same."
+msgstr "変更: プラグイン名を「WP Monomi – Update Risk Score」にしました。スラッグ、設定、フックは変わりません。"
 
 #. Found in changelog list item.
 #, gp-priority: low

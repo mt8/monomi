@@ -1,10 +1,10 @@
-=== Monomi ===
-Contributors: mt8biz
+=== WP Monomi – Update Risk Score ===
+Contributors: mt8biz, next-season, websoudan
 Tags: updates, plugins, risk, ai, maintenance
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -85,6 +85,9 @@ Usually yes: Monomi finds copies of plugin files in the theme by folder name or 
 Yes, with filters such as `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_level_thresholds` and `monomi_recommendation`. See the [full list](https://github.com/mt8/monomi#filters).
 
 == Changelog ==
+
+= 1.2.3 =
+* Change: the plugin is now named "WP Monomi – Update Risk Score". The slug, settings and hooks stay the same.
 
 = 1.2.2 =
 * Change: a shorter readme. The details of the scoring are in the design document.
