@@ -140,7 +140,7 @@ class Cli {
 		}
 
 		if ( $use_ai && ! $analyzer->ai_available() ) {
-			\WP_CLI::warning( 'No AI provider is configured (Settings > Connectors). Showing rule-based scores only.' );
+			\WP_CLI::warning( Wp_Ai_Client::in_core() ? 'No AI provider is configured (Settings > Connectors). Showing rule-based scores only.' : 'AI analysis needs WordPress 7.0 or later. Showing rule-based scores only.' );
 		}
 
 		$results = array();
@@ -393,7 +393,7 @@ class Cli {
 		}
 		$suggester = Plugin::suggester();
 		if ( ! $suggester->is_available() ) {
-			\WP_CLI::error( 'No AI provider is configured in Settings > Connectors.' );
+			\WP_CLI::error( Wp_Ai_Client::in_core() ? 'No AI provider is configured in Settings > Connectors.' : 'AI analysis needs WordPress 7.0 or later.' );
 			return;
 		}
 		$payload = Fix_Suggester::request( $result, (int) $assoc_args['usage'] - 1 );

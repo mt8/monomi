@@ -1066,6 +1066,14 @@ msgstr "更新の大きさ"
 msgid "Not run (rule-based analysis only)."
 msgstr "未実行 (ルールベースの分析のみ)。"
 
+#: includes/admin/class-admin-page.php
+msgid "Not run: AI analysis needs WordPress 7.0 or later."
+msgstr "未実行: AI 分析には WordPress 7.0以降が必要です。"
+
+#: includes/admin/class-admin-page.php
+msgid "AI analysis needs WordPress 7.0 or later. Rule-based scores are shown."
+msgstr "AI 分析には WordPress 7.0以降が必要です。ルールベースのスコアを表示しています。"
+
 #: includes/admin/class-admin-page.php:943
 msgid "Not run: no AI provider is configured (Settings > Connectors)."
 msgstr "未実行: AI プロバイダーが設定されていません (「設定 → コネクタ」)。"

@@ -33,6 +33,12 @@ jobs:
       fail-fast: false
       matrix:
         php: [ '7.4', '8.2', '8.3', '8.4', '8.5' ]
+        # 6.8 is the minimum ("Requires at least").
+        wp: [ '6.8', 'latest' ]
+        exclude:
+          # WordPress 6.8 does not support PHP 8.5.
+          - php: '8.5'
+            wp: '6.8'
     services:
       mysql:
         image: mysql:8.0
@@ -45,6 +51,7 @@ jobs:
     steps:
       - name: Latest WordPress version
         id: wp
+        if: matrix.wp == 'latest'
         run: |
           version=$(curl -fsSL https://api.wordpress.org/core/version-check/1.7/ | jq -r '.offers[0].current')
           test -n "$version" && test "$version" != null
@@ -58,7 +65,7 @@ jobs:
           extensions: mysqli
       - run: sudo apt-get update && sudo apt-get install -y subversion
       - run: composer install --no-interaction --no-progress
-      - run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 ${{ steps.wp.outputs.version }} true
+      - run: bash bin/install-wp-tests.sh wordpress_test root root 127.0.0.1 ${{ steps.wp.outputs.version || matrix.wp }} true
       - run: mysql -h 127.0.0.1 -uroot -proot -e 'CREATE DATABASE IF NOT EXISTS wordpress_test'
       - run: vendor/bin/phpunit --testsuite integration --bootstrap tests/phpunit/bootstrap.php
 

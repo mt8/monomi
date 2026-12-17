@@ -70,8 +70,8 @@ msgid "<strong>Support forum</strong>: bug reports in the plugin's WordPress.org
 msgstr "<strong>サポートフォーラム</strong>: 公開後にそのプラグインの WordPress.org フォーラムに寄せられた不具合の報告を、そのフォーラムの普段の件数と比べます。"
 
 #. Found in description list item.
-msgid "<strong>AI (optional)</strong>: if an AI provider is set up in <strong>Settings &gt; Connectors</strong>, it reads the changelog and corrects the score. Monomi has no API keys of its own; without a provider it uses rule-based scores only."
-msgstr "<strong>AI (任意)</strong>: <strong>「設定 → コネクタ」</strong>で AI プロバイダーを設定している場合、AI が更新履歴を読んでスコアを補正します。Monomi は独自の API キーを持ちません。プロバイダーがなければルールベースのスコアだけを使います。"
+msgid "<strong>AI (optional, WordPress 7.0 or later)</strong>: if an AI provider is set up in <strong>Settings &gt; Connectors</strong>, it reads the changelog and corrects the score. Monomi has no API keys of its own; without a provider it uses rule-based scores only."
+msgstr "<strong>AI (任意、WordPress 7.0以降)</strong>: <strong>「設定 → コネクタ」</strong>で AI プロバイダーを設定している場合、AI が更新履歴を読んでスコアを補正します。Monomi は独自の API キーを持ちません。プロバイダーがなければルールベースのスコアだけを使います。"
 
 #. Found in description paragraph.
 msgid "How the points are combined is explained in the <a href=\"https://github.com/mt8/monomi/blob/main/docs/DESIGN.md\">design document</a>."
@@ -193,6 +193,11 @@ msgstr "はい。<code>monomi_rule_weights</code>、<code>monomi_evidence_caps</
 #, gp-priority: low
 msgid "Change: the plugin is now named \"WPMonomi – Update Risk Score\". The slug, settings and hooks stay the same."
 msgstr "変更: プラグイン名を「WPMonomi – Update Risk Score」にしました。スラッグ、設定、フックは変わりません。"
+
+#. Found in changelog list item.
+#, gp-priority: low
+msgid "Change: works on WordPress 6.8 and later. The AI correction still needs WordPress 7.0 or later; older versions show rule-based scores."
+msgstr "変更: WordPress 6.8以降で動くようになりました。AI による補正には引き続き WordPress 7.0以降が必要で、それより前のバージョンではルールベースのスコアを表示します。"
 
 #. Found in changelog list item.
 #, gp-priority: low

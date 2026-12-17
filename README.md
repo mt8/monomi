@@ -33,7 +33,7 @@ The child theme ([playground/monomi-demo-child](playground/monomi-demo-child)) i
 
 ## Requirements
 
-- WordPress 7.0 or later (AI Client, Connectors API and Abilities API)
+- WordPress 6.8 or later. The AI correction needs 7.0 or later (AI Client and Connectors API) and the abilities need 6.9 or later (Abilities API)
 - PHP 7.4 or later
 - AI is optional. Monomi only uses the provider configured in **Settings > Connectors**. The plugin has no API keys or secrets of its own; without a provider it works with rule-based scores only.
 
@@ -80,7 +80,7 @@ vendor/bin/phpunit --testsuite integration --bootstrap tests/phpunit/bootstrap.p
 `.github/workflows/ci.yml` runs on pushes and pull requests to `main`:
 
 - PHPCS, a PHP syntax check and the unit tests on PHP 7.4, 8.2, 8.3, 8.4 and 8.5
-- the integration tests on the same PHP versions with the latest WordPress and MySQL 8.0
+- the integration tests on the same PHP versions with the latest WordPress, and on WordPress 6.8 (the minimum) with PHP 7.4 to 8.4, with MySQL 8.0
 - Plugin Check (`wordpress/plugin-check-action`)
 
 ## Releasing
