@@ -1066,6 +1066,14 @@ msgstr "更新の大きさ"
 msgid "Not run (rule-based analysis only)."
 msgstr "未実行 (ルールベースの分析のみ)。"
 
+#: includes/admin/class-admin-page.php
+msgid "Not run: AI analysis needs WordPress 7.0 or later."
+msgstr "未実行: AI 分析には WordPress 7.0以降が必要です。"
+
+#: includes/admin/class-admin-page.php
+msgid "AI analysis needs WordPress 7.0 or later. Rule-based scores are shown."
+msgstr "AI 分析には WordPress 7.0以降が必要です。ルールベースのスコアを表示しています。"
+
 #: includes/admin/class-admin-page.php:943
 msgid "Not run: no AI provider is configured (Settings > Connectors)."
 msgstr "未実行: AI プロバイダーが設定されていません (「設定 → コネクタ」)。"
@@ -1517,7 +1525,11 @@ msgid "Scores the risk (0–100) of applying pending plugin updates on this site
 msgstr "更新通知が出ているプラグインについて、このサイトで更新したときのリスクを0〜100のスコアと根拠で示し、更新の順番や検証の要否を判断しやすくします。「設定 → コネクタ」で設定した AI プロバイダーがあれば使い、なくてもルールベースのスコアで動きます。"
 
 #. Plugin Name of the plugin
-#: monomi.php includes/admin/class-admin-page.php:53
+#: monomi.php
+msgid "WPMonomi – Update Risk Score"
+msgstr "WPMonomi – Update Risk Score"
+
+#: includes/admin/class-admin-page.php:53
 #: includes/admin/class-admin-page.php:54
 #: includes/admin/class-admin-page.php:300
 msgid "Monomi"

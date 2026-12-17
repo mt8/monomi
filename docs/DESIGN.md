@@ -24,7 +24,7 @@ Themes, core and holding back auto-updates come later, so that the combination e
 
 ## 2. Assumptions and requirements
 
-- WordPress 7.0 or later (`wp_ai_client_prompt()` / Connectors API), PHP 7.4 or later (matching WP 7.0)
+- WordPress 6.8 or later, PHP 7.4 or later. AI analysis needs WordPress 7.0 (`wp_ai_client_prompt()` / Connectors API) and the abilities need 6.9 (Abilities API); without them the rest works
 - **Works without AI**: shows the rule-based score only, and tells the user that no connector is configured for AI analysis (checked with `wp_supports_ai()` and `is_supported_for_text_generation()`; the check does not call the API)
 - External requests (only when the user acts, or when the user has enabled automatic analysis; nothing is sent to our own servers):
 
@@ -203,7 +203,7 @@ Only the two filter names are MainWP's; the keys (`monomi`, `monomi_action`, `mo
 
 ```
 monomi/
-├── monomi.php       # header, bootstrap (Requires at least: 7.0)
+├── monomi.php       # header, bootstrap (Requires at least: 6.8)
 ├── uninstall.php
 ├── readme.txt
 ├── includes/
@@ -257,7 +257,7 @@ Effect of the evidence features on the review (details in §13.6):
 
 - Unit: ChangelogParser (extracting a version range), RuleScorer (signals → points), ScoreComposer (clamping, levels), validation of AI output (invalid JSON, out of range, injection strings)
 - The AI is mocked (cases: `WP_Error` returned, schema mismatch, timeout)
-- Integration: in wp-env (WP 7.0+), install an old version of a plugin and go from the update notice → analysis → display
+- Integration: in wp-env (WP 6.8+), install an old version of a plugin and go from the update notice → analysis → display
 - Real data: check that scores are reasonable on real cases that caused problems before (major updates, PHP requirement changes, etc.)
 - Evidence:
   - All external requests are mocked with `pre_http_request`, and the source restrictions are checked (disallowed hosts, redirect targets, http)

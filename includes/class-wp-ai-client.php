@@ -15,6 +15,15 @@ defined( 'ABSPATH' ) || exit;
 class Wp_Ai_Client implements Ai_Client {
 
 	/**
+	 * Whether this WordPress has the AI Client (7.0 or later). Older versions have no Settings > Connectors.
+	 *
+	 * @return bool
+	 */
+	public static function in_core() {
+		return function_exists( 'wp_supports_ai' ) && function_exists( 'wp_ai_client_prompt' );
+	}
+
+	/**
 	 * Whether AI is supported and a provider for text generation is configured.
 	 *
 	 * Uses wp_supports_ai() and is_supported_for_text_generation(), neither of which calls an API.
@@ -22,7 +31,7 @@ class Wp_Ai_Client implements Ai_Client {
 	 * @return bool
 	 */
 	public function is_available() {
-		if ( ! function_exists( 'wp_supports_ai' ) || ! function_exists( 'wp_ai_client_prompt' ) ) {
+		if ( ! self::in_core() ) {
 			return false;
 		}
 		if ( ! wp_supports_ai() ) {

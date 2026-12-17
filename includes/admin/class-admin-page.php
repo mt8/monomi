@@ -17,6 +17,7 @@ use MT8\Monomi\Plugin;
 use MT8\Monomi\Rule_Scorer;
 use MT8\Monomi\Score_Composer;
 use MT8\Monomi\Store;
+use MT8\Monomi\Wp_Ai_Client;
 use const MT8\Monomi\PLUGIN_FILE;
 use const MT8\Monomi\VERSION;
 
@@ -335,7 +336,11 @@ class Admin_Page {
 		?>
 			<p class="monomi-disclaimer"><?php esc_html_e( 'Scores are triage hints, not predictions. They do not guarantee that an update is safe. Always take a backup before updating.', 'monomi' ); ?></p>
 
-			<?php if ( ! $ai_available ) : ?>
+			<?php if ( ! $ai_available && ! Wp_Ai_Client::in_core() ) : ?>
+				<div class="notice notice-info inline">
+					<p><?php esc_html_e( 'AI analysis needs WordPress 7.0 or later. Rule-based scores are shown.', 'monomi' ); ?></p>
+				</div>
+			<?php elseif ( ! $ai_available ) : ?>
 				<div class="notice notice-warning inline">
 					<p>
 						<?php esc_html_e( 'AI analysis is not available: no AI provider is configured. Rule-based scores are shown.', 'monomi' ); ?>
@@ -939,6 +944,8 @@ class Admin_Page {
 				</p>
 			<?php elseif ( Score_Composer::AI_PENDING === $r['ai_status'] ) : ?>
 				<p class="description"><?php esc_html_e( 'Runs after the evidence is collected.', 'monomi' ); ?></p>
+			<?php elseif ( Score_Composer::AI_NOT_CONFIGURED === $r['ai_status'] && ! Wp_Ai_Client::in_core() ) : ?>
+				<p class="description"><?php esc_html_e( 'Not run: AI analysis needs WordPress 7.0 or later.', 'monomi' ); ?></p>
 			<?php elseif ( Score_Composer::AI_NOT_CONFIGURED === $r['ai_status'] ) : ?>
 				<p class="description"><?php esc_html_e( 'Not run: no AI provider is configured (Settings > Connectors).', 'monomi' ); ?></p>
 			<?php else : ?>

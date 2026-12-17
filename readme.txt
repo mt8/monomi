@@ -1,10 +1,10 @@
-=== Monomi ===
-Contributors: mt8biz
+=== WPMonomi – Update Risk Score ===
+Contributors: mt8biz, next-season, websoudan
 Tags: updates, plugins, risk, ai, maintenance
-Requires at least: 7.0
+Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,7 +29,7 @@ For each plugin with an update it shows:
 * **Template overrides**: theme copies of plugin templates (WooCommerce, The Events Calendar, LearnPress and others) that the update makes outdated.
 * **Code diff**: functions, classes, hooks, blocks and other code the update removes or changes, and where your theme, other plugins, mu-plugins and posts use them. Only when you start an analysis yourself.
 * **Support forum**: bug reports in the plugin's WordPress.org forum since the release, compared with what is usual for that forum.
-* **AI (optional)**: if an AI provider is set up in **Settings > Connectors**, it reads the changelog and corrects the score. Monomi has no API keys of its own; without a provider it uses rule-based scores only.
+* **AI (optional, WordPress 7.0 or later)**: if an AI provider is set up in **Settings > Connectors**, it reads the changelog and corrects the score. Monomi has no API keys of its own; without a provider it uses rule-based scores only.
 
 How the points are combined is explained in the [design document](https://github.com/mt8/monomi/blob/main/docs/DESIGN.md).
 
@@ -85,6 +85,10 @@ Usually yes: Monomi finds copies of plugin files in the theme by folder name or 
 Yes, with filters such as `monomi_rule_weights`, `monomi_evidence_caps`, `monomi_level_thresholds` and `monomi_recommendation`. See the [full list](https://github.com/mt8/monomi#filters).
 
 == Changelog ==
+
+= 1.2.3 =
+* Change: the plugin is now named "WPMonomi – Update Risk Score". The slug, settings and hooks stay the same.
+* Change: works on WordPress 6.8 and later. The AI correction still needs WordPress 7.0 or later; older versions show rule-based scores.
 
 = 1.2.2 =
 * Change: a shorter readme. The details of the scoring are in the design document.
