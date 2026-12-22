@@ -184,7 +184,7 @@ class Collector {
 		$theme   = wp_get_theme();
 		$plugins = $this->installed_plugins();
 		$active  = array();
-		foreach ( (array) get_option( 'active_plugins', array() ) as $file ) {
+		foreach ( $this->active_plugin_files() as $file ) {
 			if ( isset( $plugins[ $file ] ) ) {
 				$active[] = array(
 					'slug'    => self::slug_for( $file, null ),
@@ -453,6 +453,19 @@ class Collector {
 	}
 
 	/**
+	 * Plugin files active on this site, including network activations.
+	 *
+	 * @return string[]
+	 */
+	private function active_plugin_files() {
+		$active = (array) get_option( 'active_plugins', array() );
+		if ( is_multisite() ) {
+			$active = array_merge( $active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+		}
+		return array_values( array_unique( $active ) );
+	}
+
+	/**
 	 * Installed plugins (cached get_plugins()).
 	 *
 	 * @return array
@@ -488,7 +501,7 @@ class Collector {
 	private function dependents( $slug, $file ) {
 		$plugins = $this->installed_plugins();
 		$out     = array();
-		foreach ( (array) get_option( 'active_plugins', array() ) as $active_file ) {
+		foreach ( $this->active_plugin_files() as $active_file ) {
 			if ( $active_file === $file || ! isset( $plugins[ $active_file ] ) ) {
 				continue;
 			}
