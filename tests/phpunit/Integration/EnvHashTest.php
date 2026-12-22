@@ -58,6 +58,30 @@ class EnvHashTest extends WP_UnitTestCase {
 	}
 
 	/**
+	 * @group ms-required
+	 */
+	public function test_network_activation_changes_hash_and_counts_only_once() {
+		if ( ! is_multisite() ) {
+			$this->markTestSkipped( 'Requires multisite.' );
+		}
+		$collector = $this->collector();
+		update_option( 'active_plugins', array() );
+		update_site_option( 'active_sitewide_plugins', array() );
+		$before = $collector->environment( false );
+
+		update_site_option( 'active_sitewide_plugins', array( $this->file => time() ) );
+		$network = $collector->environment( true );
+		$hidden  = $collector->environment( false );
+		$this->assertNotSame( $before['hash'], $network['hash'] );
+		$this->assertSame( array( 'hello' ), array_column( $network['active_plugins'], 'slug' ) );
+		$this->assertSame( array(), $hidden['active_plugins'] );
+		$this->assertSame( $network['hash'], $hidden['hash'] );
+
+		update_option( 'active_plugins', array( $this->file ) );
+		$this->assertSame( $network, $collector->environment( true ) );
+	}
+
+	/**
 	 * The environment as Collector::environment() builds it, with another PHP version.
 	 *
 	 * @param string $php PHP version.
